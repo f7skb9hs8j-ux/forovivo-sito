@@ -8,6 +8,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const tela = document.getElementById("tela3d");
 let renderer;
@@ -130,9 +131,11 @@ let PM;
     h = Math.max(h, 120 * Math.exp(-Math.pow(rs / 210, 2)) * (dx < 20 ? 1 : .6));
     if (r < 26) h -= (26 - r) * 1.1;                                       // cratere
     h += (Math.sin(a * 9 + r * .05) * .5 + Math.sin(a * 23) * .3) * Math.min(1, r / 60) * 6 * Math.exp(-r / 400);
-    return h;
+    // la piana di Pompei: piatta sotto la città antica, poi sale verso il vulcano
+    const piana = Math.max(cl((Math.abs(x) - 140) / 80), cl((-120 - z) / 90));
+    return h * piana;
   };
-  const tg = new THREE.PlaneGeometry(2400, 2400, 260, 260); tg.rotateX(-Math.PI / 2);
+  const tg = new THREE.PlaneGeometry(2400, 2400, 210, 210); tg.rotateX(-Math.PI / 2);
   const pos = tg.attributes.position, col = [];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i); const y = altezza(x, z); pos.setY(i, y);
@@ -144,13 +147,14 @@ let PM;
   // colate di lava: tubi che scendono lungo il terreno
   const lava = new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff6a18").multiplyScalar(1.6), toneMapped: false });
   const alone = new THREE.MeshBasicMaterial({ color: "#ff5a10", transparent: true, opacity: .25, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const gLava = [], gAlone = [];
   [-.5, .35, 1.2, 2.3, 3.4].forEach((a0, n) => {
     const pts = []; let a = a0;
     for (let r = 22; r < 230 + n * 25; r += 12) { a += (rnd() - .5) * .18; const x = VX + Math.cos(a) * r, z = VZ + Math.sin(a) * r; pts.push(new THREE.Vector3(x, altezza(x, z) + .8, z)); }
     const curva = new THREE.CatmullRomCurve3(pts);
-    S.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 120, .9, 6), lava));
-    S.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 60, 3, 6), alone));
+    gLava.push(new THREE.TubeGeometry(curva, 120, .9, 6)); gAlone.push(new THREE.TubeGeometry(curva, 60, 3, 6));
   });
+  S.add(new THREE.Mesh(mergeGeometries(gLava), lava), new THREE.Mesh(mergeGeometries(gAlone), alone));
   // bocca del cratere
   const bocca = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_LUCE, color: new THREE.Color(2.5, 1.2, .5), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   bocca.position.set(VX, altezza(VX, VZ) + 6, VZ); bocca.scale.set(80, 55, 1); S.add(bocca);
@@ -187,23 +191,80 @@ let PM;
   cg.setAttribute("position", new THREE.Float32BufferAttribute(cp, 3));
   S.add(new THREE.Points(cg, new THREE.PointsMaterial({ color: new THREE.Color("#ffd38a").multiplyScalar(1.6), size: 2, sizeAttenuation: false, toneMapped: false })));
 
-  // il Foro: basamento e colonne doriche, alcune spezzate
-  const tufo = new THREE.MeshStandardMaterial({ color: "#9b8a72", roughness: .92 });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(46, 1.2, 120), tufo); base.position.set(0, .6, -30); S.add(base);
-  const fusto = (() => { const g = new THREE.CylinderGeometry(.82, 1, 1, 40, 1); const p = g.attributes.position;
+  // POMPEI: arco d'ingresso, strada basolata, case, il Foro e il Tempio col Vesuvio dietro.
+  // Tutte le pietre finiscono in un solo pezzo (una sola chiamata alla scheda grafica).
+  const pezzi = [], M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), U = new THREE.Vector3();
+  const TUFO = new THREE.Color("#9b8a72"), MATTONE = new THREE.Color("#7c5c47"), BASOLO = new THREE.Color("#4a4540"), INTONACO = new THREE.Color("#a3876a");
+  function pezzo(geo, x, y, z, sx = 1, sy = 1, sz = 1, ry = 0, rz = 0, colore = TUFO) {
+    const g = (geo.index ? geo.toNonIndexed() : geo.clone());
+    E.set(0, ry, rz); Q.setFromEuler(E); M4.compose(V.set(x, y, z), Q, U.set(sx, sy, sz)); g.applyMatrix4(M4);
+    const n = g.attributes.position.count, c = new Float32Array(n * 3), t = colore.clone().multiplyScalar(.85 + rnd() * .3);
+    for (let k = 0; k < n; k++) { c[k * 3] = t.r; c[k * 3 + 1] = t.g; c[k * 3 + 2] = t.b; }
+    g.setAttribute("color", new THREE.BufferAttribute(c, 3)); if (!g.attributes.uv) g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+    pezzi.push(g);
+  }
+  const cubo = new THREE.BoxGeometry(1, 1, 1);
+  const fusto = (() => { const g = new THREE.CylinderGeometry(.82, 1, 1, 28, 1); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), f = 1 - .05 * Math.pow(Math.abs(Math.cos(a * 10)), .5); p.setX(i, x * f); p.setZ(i, z * f); }
     g.computeVertexNormals(); return g; })();
-  const capitello = new THREE.BoxGeometry(2.4, .5, 2.4), echino = new THREE.CylinderGeometry(1.15, .85, .45, 24);
+  const echino = new THREE.CylinderGeometry(1.15, .85, .45, 20);
+  function colonna(x, z, y0, h, intera) {
+    pezzo(fusto, x, y0 + h / 2, z, 1, h, 1, rnd() * 3);
+    if (intera) { pezzo(echino, x, y0 + h + .22, z); pezzo(cubo, x, y0 + h + .7, z, 2.4, .5, 2.4); }
+  }
+  // un muro a filari, con la cima sbrecciata (pezzetti di altezza diversa)
+  function muro(x0, z0, x1, z1, hMax, colore = MATTONE, y0 = 0) {
+    const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(z1 - z0, x1 - x0), n = Math.max(1, Math.round(L / 1.6)), w = L / n;
+    let h = hMax * (.6 + rnd() * .4);
+    for (let k = 0; k < n; k++) {
+      h = cl(h + (rnd() - .5) * hMax * .45, hMax * .25, hMax);
+      const t = (k + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+      pezzo(cubo, x, y0 + h / 2, z, w + .02, h, .9, -a, 0, colore);
+    }
+  }
+  // il Foro: basamento e colonnati sui due lati
+  pezzo(cubo, 0, .6, -30, 46, 1.2, 120);
   for (let z = 10; z >= -70; z -= 9) for (const x of [-14, 14]) {
     const rotta = rnd() < .45, h = rotta ? 3 + rnd() * 6 : 11;
-    const c = new THREE.Mesh(fusto, tufo); c.scale.set(1, h, 1); c.position.set(x, 1.2 + h / 2, z); c.rotation.y = rnd(); S.add(c);
-    if (!rotta) { const e = new THREE.Mesh(echino, tufo); e.position.set(x, 1.2 + h + .22, z); S.add(e); const k = new THREE.Mesh(capitello, tufo); k.position.set(x, 1.2 + h + .7, z); S.add(k); }
-    else if (rnd() < .5) { const r = new THREE.Mesh(fusto, tufo); r.scale.set(1, 2.4, 1); r.rotation.z = Math.PI / 2; r.rotation.y = rnd() * 3; r.position.set(x + (x < 0 ? 3 : -3), 2.2, z + 2); S.add(r); }
+    colonna(x, z, 1.2, h, !rotta);
+    if (rotta && rnd() < .5) pezzo(fusto, x + (x < 0 ? 3 : -3), 2.2, z + 2, 1, 2.4, 1, rnd() * 3, Math.PI / 2);
   }
+  // il Tempio in fondo al Foro, con il Vesuvio alle spalle
+  pezzo(cubo, 0, 3.2, -92, 24, 6.4, 22);
+  for (let k = 0; k < 7; k++) pezzo(cubo, 0, .45 + k * .9, -78 - k * 1.05, 13, .9, 1.4);   // la scalinata
+  [-9.6, -5.8, -1.9, 1.9, 5.8, 9.6].forEach((x, k) => { const intera = k !== 1 && k !== 4; colonna(x, -84, 6.4, intera ? 13 : 4 + rnd() * 5, intera); });
+  [-9.6, 9.6].forEach(x => colonna(x, -90, 6.4, 3 + rnd() * 4, false));
+  muro(-7, -96, 7, -96, 9, INTONACO, 6.4); muro(-7, -96, -7, -88, 6, INTONACO, 6.4); muro(7, -96, 7, -89, 7, INTONACO, 6.4);
+  // la strada basolata che entra nel Foro, con i marciapiedi
+  pezzo(cubo, 0, .12, 52, 9, .24, 46, 0, 0, BASOLO);
+  pezzo(cubo, -6, .35, 52, 3, .7, 46, 0, 0, TUFO); pezzo(cubo, 6, .35, 52, 3, .7, 46, 0, 0, TUFO);
+  // l'arco d'ingresso
+  {
+    const f = new THREE.Shape(); f.moveTo(-6.4, 0); f.lineTo(6.4, 0); f.lineTo(6.4, 12.5); f.lineTo(3.5, 13.4); f.lineTo(.8, 12.2); f.lineTo(-2.6, 13.8); f.lineTo(-6.4, 12.8); f.lineTo(-6.4, 0);
+    const buco = new THREE.Path(); buco.moveTo(-3.9, 0); buco.lineTo(-3.9, 6.6); buco.absarc(0, 6.6, 3.9, Math.PI, 0, true); buco.lineTo(3.9, 0); buco.lineTo(-3.9, 0); f.holes.push(buco);
+    const ag = new THREE.ExtrudeGeometry(f, { depth: 2.6, bevelEnabled: false, curveSegments: 16 }); ag.translate(0, 0, -1.3);
+    pezzo(ag, 0, 0, 44, 1, 1, 1, 0, 0, MATTONE);
+  }
+  // le case lungo la strada: muri spezzati, porte, qualche colonna di peristilio
+  for (const lato of [-1, 1]) {
+    muro(lato * 8, 30, lato * 8, 41, 6.5); muro(lato * 8, 47, lato * 8, 58, 5); muro(lato * 8, 62, lato * 8, 75, 4.2);
+    muro(lato * 8, 41, lato * 20, 41, 4.5); muro(lato * 8, 58, lato * 22, 58, 3.6); muro(lato * 20, 30, lato * 20, 41, 3);
+    colonna(lato * 15, 50, 0, 4 + rnd() * 3, false); colonna(lato * 15, 54, 0, 5.5, true);
+  }
+  // il resto della città: isolati di muri bassi, a perdita d'occhio, nell'ombra
+  for (let gx = -150; gx <= 150; gx += 22) for (let gz = -130; gz <= 110; gz += 20) {
+    if (Math.abs(gx) < 36 && gz > -110) continue; if (rnd() < .3) continue;
+    const x = gx + (rnd() - .5) * 8, z = gz + (rnd() - .5) * 8, y = altezza(x, z), w = 8 + rnd() * 9, d = 7 + rnd() * 8, h = 1.5 + rnd() * 3.5;
+    muro(x - w / 2, z - d / 2, x + w / 2, z - d / 2, h, MATTONE, y); muro(x - w / 2, z - d / 2, x - w / 2, z + d / 2, h * .8, MATTONE, y);
+    if (rnd() < .6) muro(x + w / 2, z - d / 2, x + w / 2, z + d / 2 * rnd(), h * .7, INTONACO, y);
+  }
+  const rovine = new THREE.Mesh(mergeGeometries(pezzi), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0 }));
+  S.add(rovine);
   // luce calda dal vulcano e luna fredda
   const dl = new THREE.DirectionalLight("#ff9a5a", 1.6); dl.position.set(0, 120, -400); dl.target.position.set(0, 0, 0); S.add(dl, dl.target);
-  S.add(new THREE.HemisphereLight("#4a5577", "#2a1a10", .9));
+  const cielo2 = new THREE.HemisphereLight("#4a5577", "#2a1a10", .9); S.add(cielo2);
   const luna = new THREE.DirectionalLight("#d8c9b0", 1.3); luna.position.set(-80, 90, 140); S.add(luna);
+  S.userData.luci = { luna, cielo2 };
 }
 
 /* SET 2 · il cuore di lava */
@@ -340,12 +401,32 @@ const fiamme = [];
   boccaF.position.set(ox + dir.x * 5.15, 2.2, oz + dir.z * 5.15); boccaF.rotation.y = ang; S.add(boccaF);
   const cornice = new THREE.Mesh(new THREE.TorusGeometry(1.75, .22, 8, 32, Math.PI), new THREE.MeshStandardMaterial({ color: "#8a6a2a", roughness: .6, metalness: .3 }));
   cornice.position.copy(boccaF.position).add(new THREE.Vector3(0, 1.1, 0)).addScaledVector(dir, .05); cornice.rotation.y = ang; S.add(cornice);
-  // fuoco: sprite che danzano dentro la bocca
-  for (let i = 0; i < 26; i++) {
-    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: T_LUCE, color: new THREE.Color(1.8, .8, .28), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true }));
-    const x = (rnd() - .5) * 2.4; m.userData = { x, f: rnd() * 6.28, v: .8 + rnd() * 1.4 };
-    m.position.copy(boccaF.position).addScaledVector(dir, -.4); m.position.x += x * Math.cos(ang); m.position.z -= x * Math.sin(ang);
-    m.userData.base = m.position.clone(); S.add(m); fiamme.push(m);
+  // fuoco: lingue di luce che salgono dentro la bocca (un solo oggetto a punti)
+  {
+    const N = 26, g = new THREE.BufferGeometry(), pp = new Float32Array(N * 3), pc = new Float32Array(N * 3), ps = new Float32Array(N);
+    g.setAttribute("position", new THREE.BufferAttribute(pp, 3)); g.setAttribute("color", new THREE.BufferAttribute(pc, 3)); g.setAttribute("dim", new THREE.BufferAttribute(ps, 1));
+    const m = new THREE.ShaderMaterial({
+      uniforms: { map: { value: T_LUCE }, scala: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+      vertexShader: `attribute float dim; attribute vec3 color; varying vec3 vC; uniform float scala;
+        void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=dim*scala/-mv.z; gl_Position=projectionMatrix*mv; }`,
+      fragmentShader: `uniform sampler2D map; varying vec3 vC; void main(){ vec2 c=gl_PointCoord; c.y=.5+(c.y-.5)*.67; gl_FragColor=vec4(vC*texture2D(map,c).a,1.); }`
+    });
+    const pt = new THREE.Points(g, m); pt.frustumCulled = false; S.add(pt);
+    const dati = [];
+    for (let i = 0; i < N; i++) {
+      const x = (rnd() - .5) * 2.4, b = boccaF.position.clone().addScaledVector(dir, -.4);
+      b.x += x * Math.cos(ang); b.z -= x * Math.sin(ang); dati.push({ b, f: rnd() * 6.28, v: .8 + rnd() * 1.4 });
+    }
+    S.userData.fuocoPunti = (tempo) => {
+      for (let i = 0; i < N; i++) {
+        const d = dati[i], k = (tempo * d.v + d.f) % 1, a = (1 - k) * .7;
+        pp[i * 3] = d.b.x; pp[i * 3 + 1] = d.b.y + .1 + k * 2.4; pp[i * 3 + 2] = d.b.z;
+        pc[i * 3] = 1.8 * a; pc[i * 3 + 1] = .8 * a; pc[i * 3 + 2] = .28 * a;
+        ps[i] = ((1 - k) * 1.3 + .25) * 1.5;
+      }
+      g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = g.attributes.dim.needsUpdate = true;
+    };
+    S.userData.fuocoMat = m;
   }
   const fuoco = new THREE.PointLight("#ff7a28", 45, 40, 1.4); fuoco.position.copy(boccaF.position).addScaledVector(dir, 1.5).add(new THREE.Vector3(0, 1, 0)); S.add(fuoco); S.userData.fuoco = fuoco;
   // la tavola, con la pizza
@@ -414,6 +495,7 @@ function dimensiona() {
   composer.setPixelRatio(pr); composer.setSize(W, H);
   bloom.resolution.set(W * pr / 2, H * pr / 2);
   PM.uniforms.scala.value = H * pr * .9;
+  SET.forno.userData.fuocoMat.uniforms.scala.value = H * pr * (W < H ? .55 : 1);
   camera.aspect = W / H; camera.fov = W < H ? 68 : 50; camera.updateProjectionMatrix();
 }
 addEventListener("resize", dimensiona);
@@ -433,6 +515,7 @@ function controllaFluidita(dt) {
    se succede durante il cambio di scena, si vede uno scatto. Lo facciamo subito,
    una scena per fotogramma, con le luci giuste di quella scena (cambiano gli shader). */
 const daScaldare = Object.keys(SET);
+const INTRO_POS = v3(.8, 2.4, 60), INTRO_GUARDA = v3(0, 22, -260);
 function scaldaUna(k) {
   for (const j in SET) SET[j].visible = j === k;
   const t = TAPPE.filter(x => x[1] === k), m = t[Math.floor(t.length / 2)], off = SET[k].position;
@@ -449,6 +532,13 @@ function disegna(p, tempo, dt) {
   if (dt) controllaFluidita(dt);
   const r = regia(p);
   for (const k in SET) SET[k].visible = k === r.set;
+  // l'apertura: le rovine in ombra, poi ci avviciniamo verso il Vesuvio
+  const intro = fermo ? 1 : liscio(cl((tempo - .25) / 3.6));
+  if (intro < 1 && r.set === "vulcano") {
+    const k = intro * (1 - fa(p, 0, .1)) + fa(p, 0, .1);       // se scorri, si va avanti subito
+    r.pos.lerpVectors(INTRO_POS, r.pos, k); r.guarda.lerpVectors(INTRO_GUARDA, r.guarda, liscio(k));
+  }
+  renderer.toneMappingExposure = 1.05 * (fermo ? 1 : .08 + .92 * liscio(cl(tempo / 2.2)));
   camera.position.copy(r.pos); camera.lookAt(r.guarda);
   if (!fermo) { camera.position.x += Math.sin(tempo * .5) * .15 * (r.set === "vulcano" ? 4 : 1); camera.position.y += Math.sin(tempo * .37) * .1; }
   // nei cambi di scena: un colpo di zoom e un filo di rollio, veloce
@@ -466,6 +556,9 @@ function disegna(p, tempo, dt) {
     scena.fog.color.set("#1a120d"); scena.fog.density = .0011 + fa(p, .27, .345) * .02;
     braci.aggiorna(v3(0, 150, -400), 140, tempo);
     braci.pts.material.size = 1.4;
+    // rovine in ombra all'apertura, poi la luna le scopre mentre si sale verso il vulcano
+    const sc = fa(p, .04, .17), L = SET.vulcano.userData.luci;
+    L.luna.intensity = .18 + sc * 1.12; L.cielo2.intensity = .35 + sc * .55;
   } else if (r.set === "cuore") {
     uCuore.tempo.value = tempo; uCuore.forza.value = .7 + fa(p, .345, .45) * .3;
     SET.cuore.userData.sfera.rotation.y = tempo * .05 + p * 3;
@@ -477,7 +570,7 @@ function disegna(p, tempo, dt) {
     scena.fog.color.set("#151212"); scena.fog.density = .002;
     braci.aggiorna(v3(4000, 0, 0), 9, tempo); braci.pts.material.size = .12;
   } else {
-    fiamme.forEach((f, i) => { const u = f.userData, k = (tempo * u.v + u.f) % 1; f.position.copy(u.base); f.position.y += .1 + k * 2.4; const s = (1 - k) * 1.3 + .25; f.scale.set(s, s * 1.5, 1); f.material.opacity = (1 - k) * .7; });
+    SET.forno.userData.fuocoPunti(fermo ? 1.3 : tempo);
     SET.forno.userData.fuoco.intensity = 42 + Math.sin(tempo * 9) * 7 + Math.sin(tempo * 23) * 4;
     scena.fog.color.set("#120d0a"); scena.fog.density = .01;
     braci.aggiorna(v3(6000 + 1.5, 1.5, -3.5), 3.2, tempo); braci.pts.material.size = .1;
@@ -486,5 +579,5 @@ function disegna(p, tempo, dt) {
 }
 
 dimensiona();
-window.Scena3D = { pronta: true, disegna, dimensiona };
+window.Scena3D = { pronta: true, disegna, dimensiona, info: () => renderer.info.render };
 document.documentElement.classList.add("tre-d");

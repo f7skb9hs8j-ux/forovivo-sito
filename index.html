@@ -1057,7 +1057,7 @@ function progresso(){const r=sezione.getBoundingClientRect();return cl(-r.top/(s
 
 function fotogramma(ora){
   const dt=Math.min(.05,(ora-ultimo)/1000);ultimo=ora;if(!fermo)tempo+=dt;
-  const pt=progresso(); pv+= (pt-pv)*(fermo?1:Math.min(1,dt*7));
+  const pt=progresso(); pv+= (pt-pv)*(fermo?1:Math.min(1,dt*9));
   if(Math.abs(pt-pv)<.0004) pv=pt;
   const p=pv, R=Math.min(W,H)*(W<H?.42:.34);
   if(sporca){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,tela.width,tela.height);sporca=false;}
@@ -1085,7 +1085,7 @@ function fotogramma(ora){
   // testi dei capitoli
   capitoli.forEach(c=>{
     const da=+c.dataset.da,a=+c.dataset.a;
-    const dentro=(da===0||p>=da-.012)&&p<=a;
+    const dentro=(da===0?(fermo||tempo>1.5||p>.015):p>=da-.012)&&p<=a;   // il titolo arriva quando la luce sale
     c.classList.toggle("dentro",dentro); c.classList.toggle("uscito",!dentro&&p>a);
     c.style.pointerEvents=dentro?"auto":"none";
   });
