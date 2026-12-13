@@ -63,6 +63,7 @@ const FOTO_PIZZE = {
 
 Quando la foto è davanti, prende profondità: il cornicione sta sopra, i ripieni sotto, e si muove piano col mouse e con la giostra.
 Per il risultato migliore: pizza intera nell'inquadratura, presa dall'alto o di sbieco, con la luce del giorno.
+La foto si raddrizza con `strumenti/raddrizza-pizza/` (come si usa è spiegato nel suo README; `diavoletta.json` è l'esempio).
 
 ## Ancora da fare
 
