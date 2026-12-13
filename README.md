@@ -9,7 +9,7 @@ Il sito del ristorante **Foro Vivo** a Pompei, a due passi dagli Scavi.
 
 | Parte | Cosa fa |
 |---|---|
-| **La storia** | Sei capitoli che scorrono come un film: Pompei → Fuoco → Cuore → Margherita → Forno → Tavola. Per ora è disegnata; può diventare un video vero (vedi sotto). |
+| **La storia in 3D** | Sei capitoli che scorrono come un film: Pompei → Fuoco → Cuore → Margherita → Forno → Tavola. È un mondo 3D vero (three.js): la telecamera vola tra le colonne del Foro, sale sul Vesuvio, entra nella lava, scende sulla Margherita e arriva al forno a legna. Se il telefono fatica, abbassa da solo la qualità; se non regge il 3D, si vede la versione disegnata. Può diventare anche un video vero (vedi sotto). |
 | **I numeri** | Stelle e recensioni su Google, piatti in carta, vini. |
 | **Il menù** | Una scheda per sezione, che scorre di lato. I piatti sono quelli del gestionale. |
 | **La carta dei vini** | Filtri per bollicine, bianchi, rosati e rossi; «anche al calice» dove serve. |
@@ -36,6 +36,11 @@ Le stelle e le recensioni sono nei numeri `data-conta` della sezione «Numeri»:
    ```
    Lo script mette i fotogrammi in `storia/` e aggiorna da solo `index.html`.
 3. Carica le modifiche: il disegno lascia il posto alle immagini, i testi restano sopra.
+
+## La scena 3D
+
+Il sorgente è `js/scena3d.js`; il sito carica la versione compatta `js/scena3d.min.js`.
+Dopo una modifica al sorgente: `npm install` (una volta sola) e poi `npm run scena`.
 
 ## Pubblicazione
 

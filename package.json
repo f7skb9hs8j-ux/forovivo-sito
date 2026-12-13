@@ -1,0 +1,13 @@
+{
+  "name": "forovivo-sito",
+  "private": true,
+  "description": "Il sito di Foro Vivo. La scena 3D si ricompila con: npm run scena",
+  "scripts": {
+    "scena": "esbuild js/scena3d.js --bundle --minify --format=iife --target=es2019 --legal-comments=eof --outfile=js/scena3d.min.js",
+    "prova": "node prove/prova.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}

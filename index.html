@@ -61,6 +61,7 @@ a{color:inherit}
 .storia{height:720vh;position:relative;background:#0b0908}
 .storia .scena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .storia canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tela3d{background:#0a0807}
 .velo{position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(to top,rgba(8,6,5,.78) 0%,rgba(8,6,5,.25) 38%,rgba(8,6,5,0) 60%),
              linear-gradient(to right,rgba(8,6,5,.45),rgba(8,6,5,0) 55%)}
@@ -218,6 +219,7 @@ footer .marchio{color:var(--bianco);font-size:20px}
 <!-- 1. La storia: dal Vesuvio alla tavola -->
 <section class="storia" id="apertura" aria-label="Foro Vivo, dal Vesuvio alla tavola">
   <div class="scena">
+    <canvas id="tela3d" aria-hidden="true"></canvas>
     <canvas id="tela" aria-hidden="true"></canvas>
     <div class="velo"></div>
 
@@ -242,12 +244,12 @@ footer .marchio{color:var(--bianco);font-size:20px}
       <h2>Margherita</h2>
       <p class="riga" data-it="La lava diventa pizza." data-en="Lava becomes pizza.">La lava diventa pizza.</p>
     </div>
-    <div class="capitolo" data-da=".82" data-a=".89">
+    <div class="capitolo" data-da=".815" data-a=".855">
       <div class="num-cap" data-it="05 Forno" data-en="05 Oven">05 Forno</div>
       <h2 data-it="Forno" data-en="Oven">Forno</h2>
       <p class="riga" data-it="Cotta nel forno a legna." data-en="Baked in a wood-fired oven.">Cotta nel forno a legna.</p>
     </div>
-    <div class="capitolo finale" data-da=".92" data-a="1.01">
+    <div class="capitolo finale" data-da=".925" data-a="1.01">
       <div class="num-cap" data-it="06 Tavola" data-en="06 Table">06 Tavola</div>
       <h2 data-it="Il tuo tavolo è pronto" data-en="Your table is ready">Il tuo tavolo è pronto</h2>
       <p class="riga" data-it="Un posto informale e tranquillo per sedersi durante o dopo la visita agli Scavi: pizze dal forno a legna, primi della tradizione, burger e una carta di vini tra Campania e resto d'Italia." data-en="A relaxed place to sit down during or after your visit to the ruins: wood-fired pizza, traditional pasta, burgers and a wine list from Campania and across Italy.">Un posto informale e tranquillo per sedersi durante o dopo la visita agli Scavi: pizze dal forno a legna, primi della tradizione, burger e una carta di vini tra Campania e resto d'Italia.</p>
@@ -890,17 +892,21 @@ function fotogramma(ora){
   const p=pv, R=Math.min(W,H)*(W<H?.42:.34);
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,tela.width,tela.height);
 
-  if(!(foto.length&&disegnaFoto(p))){
-    if(p<.36) scenaVulcano(p,tempo);
-    else if(p<.555) scenaCuore(p,tempo,R);
-    else if(p<.79) scenaPizza(p,tempo,R);
-    else scenaForno(p,tempo,R);
+  const treD=!foto.length&&window.Scena3D&&window.Scena3D.pronta;
+  if(treD){ try{ window.Scena3D.disegna(p,tempo,dt); }catch(e){ window.Scena3D.pronta=false; document.getElementById("tela3d").style.display="none"; console.warn("3D spento:",e); } }
+  if(treD || !(foto.length&&disegnaFoto(p))){
+    if(!treD){
+      if(p<.36) scenaVulcano(p,tempo);
+      else if(p<.555) scenaCuore(p,tempo,R);
+      else if(p<.79) scenaPizza(p,tempo,R);
+      else scenaForno(p,tempo,R);
+    }
     // passaggi coperti: cenere, vapore, vapore
     nube(CENERE,NUBE,copertura(p,.27,.345,.41),tempo,"#2b2622",.95);
     nube(VAPORE,NUBE_V,copertura(p,.515,.555,.60),tempo,"#e9e4dc",.8);
     nube(VAPORE,NUBE_V,copertura(p,.755,.79,.83),tempo,"#d9d2c8",.75);
     const braciIntensita=p<.36?.35+fa(p,.05,.3)*.65:p<.555?1:p<.79?.15:.5;
-    disegnaBraci(braciIntensita,dt,tempo);
+    disegnaBraci(treD?braciIntensita*.4:braciIntensita,dt,tempo);
   }
 
   // testi dei capitoli
@@ -922,5 +928,6 @@ addEventListener("resize",dimensiona);
 dimensiona();requestAnimationFrame(fotogramma);
 })();
 </script>
+<script src="js/scena3d.min.js" defer></script>
 </body>
 </html>
