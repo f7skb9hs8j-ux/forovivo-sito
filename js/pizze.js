@@ -4,8 +4,9 @@
    base: "rossa" (pomodoro), "bianca" (fior di latte fuso), "olio" (impasto e olio). */
 (function () {
   const RICETTE = {
-    "Prosciutto superior": { base: "bianca", ingr: ["fior", "cottoGrande", "cremaPistacchio", "granellaPistacchio", "olio"] },
+    // La Margherita è la regina: sempre prima, ovunque.
     "Regina Margherita": { base: "rossa", ingr: ["fior", "parmigiano", "basilico", "olio"] },
+    "Prosciutto superior": { base: "bianca", ingr: ["fior", "cottoGrande", "cremaPistacchio", "granellaPistacchio", "olio"] },
     "Marinara": { base: "rossa", ingr: ["aglio", "origano", "olio"] },
     "Diavoletta": { base: "rossa", ingr: ["fior", "ventricina", "peperoncino", "basilico"] },
     "Capricciosa 2.0": { base: "rossa", ingr: ["fior", "polpaDatterino", "cotto", "carciofi", "funghi", "oliveNere", "basilico"] },

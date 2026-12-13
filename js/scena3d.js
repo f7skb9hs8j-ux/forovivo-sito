@@ -308,12 +308,19 @@ const uCuore = { tempo: { value: 0 }, forza: { value: 1 } };
   S.add(new THREE.AmbientLight("#3a2418", .9));
 }
 
-/* SET 3 · la Margherita */
-const T_SUPERIOR = tela2d(1024, 1024, (g, N) => {
-  g.fillStyle = "#121010"; g.fillRect(0, 0, N, N);
-  if (window.disegnaPizzaFV) window.disegnaPizzaFV(g, N, { base: "bianca", ingr: ["fior", "olio"] }, 41);
-  else disegnaPizza(g, N);
-});
+/* SET 3 · la Margherita, la regina delle pizze.
+   (La Superior resta pronta: nuovaPizza("superior").) */
+const T_PIZZE = {};
+function texPizza(tipo) {
+  if (T_PIZZE[tipo]) return T_PIZZE[tipo];
+  // sotto c'è solo il fondo: fior di latte e basilico della Margherita sono in 3D vero
+  const ric = tipo === "superior" ? { base: "bianca", ingr: ["fior", "olio"] } : { base: "rossa", ingr: ["parmigiano", "olio"] };
+  return (T_PIZZE[tipo] = tela2d(1024, 1024, (g, N) => {
+    g.fillStyle = "#121010"; g.fillRect(0, 0, N, N);
+    if (window.disegnaPizzaFV) window.disegnaPizzaFV(g, N, ric, 41);
+    else disegnaPizza(g, N);
+  }));
+}
 // fetta di prosciutto: una striscia ondulata, rosa, col bordo arrostito e il grasso
 const T_PROSCIUTTO = tela2d(512, 128, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h);
@@ -337,15 +344,84 @@ function fettaProsciutto() {
 const MAT_CREMA = new THREE.MeshPhysicalMaterial({ color: "#c2c97a", roughness: .35, metalness: 0, clearcoat: .8, clearcoatRoughness: .25 });
 const GEO_GOCCIA = new THREE.SphereGeometry(1, 20, 12);
 const GEO_GRANELLA = new THREE.DodecahedronGeometry(.055, 0);
-function nuovaPizza() {
-  const g = new THREE.Group();
-  const disco = new THREE.Mesh(new THREE.CircleGeometry(5, 128), new THREE.MeshStandardMaterial({ map: T_SUPERIOR, bumpMap: T_RILIEVO, bumpScale: 2, roughness: .7, metalness: 0 }));
-  disco.rotation.x = -Math.PI / 2; disco.position.y = .25; g.add(disco);
-  const toro = new THREE.TorusGeometry(4.45, .62, 18, 140); const tp = toro.attributes.position;
-  for (let i = 0; i < tp.count; i++) { tp.setZ(i, tp.getZ(i) * .75 + Math.sin(i * .37) * .04); }
-  toro.computeVertexNormals();
-  const crosta = new THREE.MeshStandardMaterial({ map: tela2d(512, 64, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9a6330"); gr.addColorStop(.5, "#ecc184"); gr.addColorStop(1, "#9a6330"); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(52,28,14,${.25 + rnd() * .35})`; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 2 + rnd() * 6, 1.5 + rnd() * 3, 0, 0, 6.28); c.fill(); } }), roughness: .7 });
-  const c = new THREE.Mesh(toro, crosta); c.rotation.x = -Math.PI / 2; c.position.y = .45; g.add(c);
+// fior di latte: pezzi sciolti dal forno, bianchi e lucidi, col bordo che si scioglie nel pomodoro
+const MAT_FIOR = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, metalness: 0, clearcoat: .45, clearcoatRoughness: .35, emissive: "#3a3022", emissiveIntensity: .6 });
+const C_LATTE = new THREE.Color("#fffcf6"), C_ORLO = new THREE.Color("#f3d5b5"), C_DORATO = new THREE.Color("#d9a764");
+function pezzoFior(k) {
+  const NA = 48, NR = 10, pos = [0, 0, 0], col = [C_LATTE.r, C_LATTE.g, C_LATTE.b], idx = [], c = new THREE.Color();
+  const f1 = rnd() * 6.28, f2 = rnd() * 6.28, f3 = rnd() * 6.28, sx = 1 + rnd() * .3, sz = .85 + rnd() * .25, h = (.19 + rnd() * .08) * k;
+  // due o tre bollicine dorate, dove il forno l'ha baciata
+  const bolle = [...Array(2 + (rnd() * 2 | 0))].map(() => { const a = rnd() * 6.28, r = rnd() * .55; return [Math.cos(a) * r * k, Math.sin(a) * r * k, (.12 + rnd() * .1) * k]; });
+  pos[1] = h;
+  for (let i = 1; i <= NR; i++) {
+    const r = i / NR;
+    for (let j = 0; j < NA; j++) {
+      const a = j / NA * Math.PI * 2;
+      const R = (1 + Math.sin(a * 3 + f1) * .1 + Math.sin(a * 5 + f2) * .06 + Math.sin(a * 9 + f3) * .03) * k;
+      const x = Math.cos(a) * r * R * sx, z = Math.sin(a) * r * R * sz;
+      pos.push(x, h * (1 - r * r) * (1 + Math.sin(a * 6 + f2 + r * 4) * .08 * r), z);
+      c.copy(C_LATTE).lerp(C_ORLO, cl((r - .72) / .28) * .7);
+      let d = 0; for (const [bx, bz, br] of bolle) d = Math.max(d, Math.exp(-((x - bx) ** 2 + (z - bz) ** 2) / (br * br)));
+      c.lerp(C_DORATO, d * .5); col.push(c.r, c.g, c.b);
+    }
+  }
+  for (let j = 0; j < NA; j++) idx.push(0, 1 + (j + 1) % NA, 1 + j);
+  for (let i = 1; i < NR; i++) for (let j = 0; j < NA; j++) {
+    const a = 1 + (i - 1) * NA + j, b = 1 + (i - 1) * NA + (j + 1) % NA, d = 1 + i * NA + j, e = 1 + i * NA + (j + 1) % NA;
+    idx.push(a, b, d, b, e, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx); geo.computeVertexNormals(); return geo;
+}
+// basilico: la foglia è disegnata (forma, nervature, lucido d'olio), poi piegata in 3D
+const T_BASILICO = tela2d(256, 512, (g, w, h) => {
+  const forma = () => { g.beginPath(); g.moveTo(128, 500); g.bezierCurveTo(196, 474, 246, 392, 236, 300); g.bezierCurveTo(226, 190, 172, 86, 128, 10); g.bezierCurveTo(84, 86, 30, 190, 20, 300); g.bezierCurveTo(10, 392, 60, 474, 128, 500); g.closePath(); };
+  forma(); const lg = g.createLinearGradient(0, 0, w, 0);
+  lg.addColorStop(0, "#1f5a19"); lg.addColorStop(.32, "#3c8a2e"); lg.addColorStop(.5, "#4f9e3a"); lg.addColorStop(.68, "#3c8a2e"); lg.addColorStop(1, "#1d5517");
+  g.fillStyle = lg; g.fill();
+  g.save(); forma(); g.clip();
+  const rg = g.createRadialGradient(90, 300, 10, 90, 300, 190); rg.addColorStop(0, "rgba(190,240,150,.22)"); rg.addColorStop(1, "rgba(190,240,150,0)"); g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(150,205,110,.55)"; g.lineCap = "round";
+  for (let k = 0; k < 7; k++) {
+    const y0 = 455 - k * 60, L = 1 - k / 9;
+    for (const sg of [-1, 1]) { g.lineWidth = 3.2 - k * .25; g.beginPath(); g.moveTo(128, y0); g.quadraticCurveTo(128 + sg * 55 * L, y0 - 22, 128 + sg * 98 * L, y0 - 78); g.stroke(); }
+  }
+  g.strokeStyle = "rgba(170,220,130,.75)"; g.lineWidth = 6; g.beginPath(); g.moveTo(128, 500); g.lineTo(128, 26); g.stroke();
+  g.restore();
+  g.strokeStyle = "rgba(20,50,15,.6)"; g.lineWidth = 3; forma(); g.stroke();
+});
+const MAT_BASILICO = new THREE.MeshStandardMaterial({ map: T_BASILICO, alphaTest: .5, roughness: .5, metalness: 0, side: THREE.DoubleSide });
+function fogliaBasilico(L) {
+  const geo = new THREE.PlaneGeometry(1, 1, 8, 16), p = geo.attributes.position, arco = .05 + rnd() * .04;
+  for (let i = 0; i < p.count; i++) {
+    const u = p.getX(i) * 2, v = p.getY(i) + .5;
+    p.setXYZ(i, u * .32 * L, v * L, Math.sin(Math.PI * v) * arco * L - u * u * .07 * L + Math.abs(u) * .025 * L);
+  }
+  geo.rotateX(-Math.PI / 2); geo.computeVertexNormals(); return geo;
+}
+function farciMargherita(g) {
+  // fior di latte: pezzi sparsi che non si accavallano, lontani dal centro dove va il basilico
+  const pezzi = [], posti = [];
+  for (let t = 0; t < 600 && posti.length < 10; t++) {
+    const a = rnd() * 6.28, r = 1.45 + Math.sqrt(rnd()) * 2.2, x = Math.cos(a) * r, z = Math.sin(a) * r, k = .66 + rnd() * .32;
+    if (posti.every(([px, pz, pk]) => Math.hypot(px - x, pz - z) > (pk + k) * 1.08)) posti.push([x, z, k]);
+  }
+  posti.forEach(([x, z, k]) => { const geo = pezzoFior(k); geo.rotateY(rnd() * 6.28); geo.translate(x, .265, z); pezzi.push(geo); });
+  g.add(new THREE.Mesh(mergeGeometries(pezzi), MAT_FIOR));
+  // basilico: un mazzetto al centro e qualche foglia tra la mozzarella
+  const foglie = [];
+  const metti = (x, z, ang, L, y) => { const geo = fogliaBasilico(L); geo.rotateY(ang); geo.translate(x, y, z); foglie.push(geo); };
+  for (let i = 0; i < 3; i++) { const a = i / 3 * 6.28 + .4; metti(Math.cos(a) * .12, Math.sin(a) * .12, -a - Math.PI / 2 + (rnd() - .5) * .3, 1.45 + rnd() * .3, .27 + i * .02); }
+  let messe = 0;
+  for (let t = 0; t < 300 && messe < 4; t++) {
+    const a = rnd() * 6.28, r = 2 + rnd() * 1.6, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (posti.every(([px, pz, pk]) => Math.hypot(px - x, pz - z) > pk + .45)) { metti(x, z, rnd() * 6.28, 1.2 + rnd() * .35, .275); messe++; }
+  }
+  g.add(new THREE.Mesh(mergeGeometries(foglie), MAT_BASILICO));
+}
+function farciSuperior(g) {
   // prosciutto: sei fette adagiate a raggiera
   for (let i = 0; i < 6; i++) {
     const f = fettaProsciutto(), a = i / 6 * Math.PI * 2 + rnd() * .4, r = 1.2 + rnd() * 1.2;
@@ -367,6 +443,17 @@ function nuovaPizza() {
     inst.setMatrixAt(i, M); inst.setColorAt(i, colori[(rnd() * colori.length) | 0]);
   }
   g.add(inst);
+}
+function nuovaPizza(tipo = "margherita") {
+  const g = new THREE.Group();
+  const disco = new THREE.Mesh(new THREE.CircleGeometry(5, 128), new THREE.MeshStandardMaterial({ map: texPizza(tipo), bumpMap: T_RILIEVO, bumpScale: 2, roughness: .7, metalness: 0 }));
+  disco.rotation.x = -Math.PI / 2; disco.position.y = .25; g.add(disco);
+  const toro = new THREE.TorusGeometry(4.45, .62, 18, 140); const tp = toro.attributes.position;
+  for (let i = 0; i < tp.count; i++) { const a = Math.atan2(tp.getY(i), tp.getX(i)); tp.setZ(i, tp.getZ(i) * .75 + Math.sin(a * 7) * .035 + Math.sin(a * 13 + 1) * .02); }
+  toro.computeVertexNormals();
+  const crosta = new THREE.MeshStandardMaterial({ map: tela2d(512, 64, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9a6330"); gr.addColorStop(.5, "#ecc184"); gr.addColorStop(1, "#9a6330"); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(52,28,14,${.25 + rnd() * .35})`; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 2 + rnd() * 6, 1.5 + rnd() * 3, 0, 0, 6.28); c.fill(); } }), roughness: .7 });
+  const c = new THREE.Mesh(toro, crosta); c.rotation.x = -Math.PI / 2; c.position.y = .45; g.add(c);
+  if (tipo === "superior") farciSuperior(g); else farciMargherita(g);
   return g;
 }
 {

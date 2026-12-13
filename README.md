@@ -9,8 +9,8 @@ Il sito del ristorante **Foro Vivo** a Pompei, a due passi dagli Scavi.
 
 | Parte | Cosa fa |
 |---|---|
-| **La storia in 3D** | Sei capitoli che scorrono come un film: Pompei → Fuoco → Cuore → Superior → Forno → Tavola. È un mondo 3D vero (three.js): si apre al buio tra le rovine di Pompei in controluce (l'arco d'ingresso, le case, il Foro e il Tempio), la luce sale e la telecamera entra sotto l'arco, vola tra le colonne del Foro, sale sul Vesuvio, entra nella lava, scende sulla Prosciutto Superior (prosciutto, fior di latte, crema e granella di pistacchio, tutto in 3D) e arriva al forno a legna. Nei cambi di scena c'è un colpo di zoom con scie di luce, e i titoli entrano lettera per lettera. Se il telefono fatica, abbassa da solo la qualità; se non regge il 3D, si vede la versione disegnata. Può diventare anche un video vero (vedi sotto). |
-| **La giostra delle pizze** | Un anello 3D con le 10 pizze del menù, disegnate una per una con i loro ingredienti (`js/pizze.js`). Gira con lo scroll, col dito o con le frecce; davanti c'è sempre una pizza con nome e ingredienti. Per cambiare una ricetta basta modificare `RICETTE` in `js/pizze.js`. |
+| **La storia in 3D** | Sei capitoli che scorrono come un film: Pompei → Fuoco → Cuore → Margherita → Forno → Tavola. È un mondo 3D vero (three.js): si apre al buio tra le rovine di Pompei in controluce (l'arco d'ingresso, le case, il Foro e il Tempio), la luce sale e la telecamera entra sotto l'arco, vola tra le colonne del Foro, sale sul Vesuvio, entra nella lava, scende sulla Margherita, la regina (pomodoro, fior di latte sciolto e foglie di basilico, tutto in 3D) e arriva al forno a legna. La Superior è pronta nel codice: `nuovaPizza("superior")` in `js/scena3d.js`. Nei cambi di scena c'è un colpo di zoom con scie di luce, e i titoli entrano lettera per lettera. Se il telefono fatica, abbassa da solo la qualità; se non regge il 3D, si vede la versione disegnata. Può diventare anche un video vero (vedi sotto). |
+| **La giostra delle pizze** | Un anello 3D con le 10 pizze del menù: la Margherita è sempre la prima. Le pizze sono disegnate una per una con i loro ingredienti (`js/pizze.js`); quelle che hanno una foto vera mostrano la foto (vedi sotto). Gira con lo scroll, col dito o con le frecce; davanti c'è sempre una pizza con nome e ingredienti, e il piatto non copre mai il nome. Per cambiare una ricetta basta modificare `RICETTE` in `js/pizze.js`. |
 | **I numeri** | Stelle e recensioni su Google, piatti in carta, vini. |
 | **Il menù** | Una scheda per sezione, che scorre di lato. I piatti sono quelli del gestionale. |
 | **La carta dei vini** | Filtri per bollicine, bianchi, rosati e rossi; «anche al calice» dove serve. |
@@ -51,9 +51,22 @@ La prima volta va acceso una volta: **Settings → Pages → Build and deploymen
 
 Per provare in locale: `node prove/prova.js` (serve Playwright).
 
+## Le foto delle pizze
+
+Una foto vera prende il posto della pizza disegnata nella giostra. Va bene anche scattata di sbieco al tavolo: la foto viene raddrizzata e diventa una pizza tonda vista dall'alto, col cornicione vero tutto intorno, su fondo trasparente. Poi si aggiunge una riga in `FOTO_PIZZE` dentro `index.html`:
+
+```js
+const FOTO_PIZZE = {
+  "Diavoletta": "foto/pizze/diavoletta.webp"
+};
+```
+
+Quando la foto è davanti, prende profondità: il cornicione sta sopra, i ripieni sotto, e si muove piano col mouse e con la giostra.
+Per il risultato migliore: pizza intera nell'inquadratura, presa dall'alto o di sbieco, con la luce del giorno.
+
 ## Ancora da fare
 
-- Telefono, WhatsApp, indirizzo e orari in `CONTATTI`.
-- Le foto o il video veri.
+- Telefono, WhatsApp e orari in `CONTATTI` (l'indirizzo c'è).
+- Le foto vere delle altre pizze (la Margherita per prima) e il video, se si fa.
 - I prezzi nel menù, se si vogliono.
 - Quando c'è l'indirizzo definitivo del sito (per esempio forovivo.it), scrivere l'indirizzo completo di `anteprima.jpg` in `og:image`, così l'anteprima compare quando il link viene condiviso su WhatsApp.
