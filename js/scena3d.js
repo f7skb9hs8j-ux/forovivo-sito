@@ -18,7 +18,7 @@ try {
 
 const fermo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.3;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 /* ── numeri casuali ripetibili ── */
@@ -97,7 +97,7 @@ const T_FINESTRA = tela2d(1024, 768, (g, w, h) => {
 });
 const T_CIELO = tela2d(16, 512, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h);
-  gr.addColorStop(0, "#07070c"); gr.addColorStop(.35, "#141018"); gr.addColorStop(.47, "#3a2018"); gr.addColorStop(.5, "#a0542a"); gr.addColorStop(.53, "#1a1210"); gr.addColorStop(1, "#0a0807");
+  gr.addColorStop(0, "#0e1428"); gr.addColorStop(.25, "#1a2342"); gr.addColorStop(.4, "#323a5e"); gr.addColorStop(.46, "#6b4c56"); gr.addColorStop(.49, "#c26c3c"); gr.addColorStop(.5, "#e08c4a"); gr.addColorStop(.52, "#3c2c26"); gr.addColorStop(1, "#1a1512");
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
 
@@ -139,7 +139,7 @@ let PM;
   const pos = tg.attributes.position, col = [];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i); const y = altezza(x, z); pos.setY(i, y);
-    const k = cl(y / 170); col.push(.16 + k * .16, .13 + k * .12, .11 + k * .09);
+    const k = cl(y / 170); col.push(.22 + k * .18, .19 + k * .14, .17 + k * .11);
   }
   tg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); tg.computeVertexNormals();
   S.add(new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 })));
@@ -166,9 +166,10 @@ let PM;
   pg.setAttribute("position", new THREE.BufferAttribute(pp, 3)); pg.setAttribute("color", new THREE.BufferAttribute(pc, 3)); pg.setAttribute("dim", new THREE.BufferAttribute(ps, 1));
   const pm = new THREE.ShaderMaterial({
     uniforms: { map: { value: T_FUMO }, scala: { value: 1 } }, transparent: true, depthWrite: false,
-    vertexShader: `attribute float dim; attribute vec3 color; varying vec3 vC; uniform float scala;
-      void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=min(dim*scala/-mv.z, 900.); gl_Position=projectionMatrix*mv; }`,
-    fragmentShader: `uniform sampler2D map; varying vec3 vC; void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC,t.a*.3); }`
+    vertexShader: `attribute float dim; attribute vec3 color; varying vec3 vC; varying float vV; uniform float scala;
+      void main(){ vC=color; vec4 mv=modelViewMatrix*vec4(position,1.); vV=smoothstep(18.,150.,-mv.z);
+        gl_PointSize=min(dim*scala/-mv.z, 900.); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `uniform sampler2D map; varying vec3 vC; varying float vV; void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC,t.a*.32*vV); }`
   });
   PM = pm;
   const pennacchio = new THREE.Points(pg, pm); pennacchio.frustumCulled = false; S.add(pennacchio);
@@ -178,8 +179,8 @@ let PM;
       const [k0, a, v, w] = seme_[i]; const k = (k0 + tempo * .02 * v) % 1;
       const h = k * 480 * forza, sp = 14 + Math.pow(k, .8) * 270 * forza;
       pp[i * 3] = VX + Math.cos(a + k * 2) * sp * w + h * .25; pp[i * 3 + 1] = top + h; pp[i * 3 + 2] = VZ + Math.sin(a + k * 2) * sp * w;
-      const calda = Math.pow(1 - k, 6);
-      pc[i * 3] = .13 + calda * .8; pc[i * 3 + 1] = .115 + calda * .3; pc[i * 3 + 2] = .11 + calda * .07;
+      const calda = Math.pow(1 - k, 16);                 // acceso dal fuoco solo vicino alla bocca, poi cenere
+      pc[i * 3] = .055 + calda * .85; pc[i * 3 + 1] = .05 + calda * .32; pc[i * 3 + 2] = .055 + calda * .08;
       ps[i] = (50 + k * 520) * forza;
     }
     pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = pg.attributes.dim.needsUpdate = true;
@@ -262,7 +263,7 @@ let PM;
   S.add(rovine);
   // luce calda dal vulcano e luna fredda
   const dl = new THREE.DirectionalLight("#ff9a5a", 1.6); dl.position.set(0, 120, -400); dl.target.position.set(0, 0, 0); S.add(dl, dl.target);
-  const cielo2 = new THREE.HemisphereLight("#4a5577", "#2a1a10", .9); S.add(cielo2);
+  const cielo2 = new THREE.HemisphereLight("#7a88b8", "#3a281a", 1.2); S.add(cielo2);
   const luna = new THREE.DirectionalLight("#d8c9b0", 1.3); luna.position.set(-80, 90, 140); S.add(luna);
   S.userData.luci = { luna, cielo2 };
 }
@@ -304,7 +305,7 @@ const uCuore = { tempo: { value: 0 }, forza: { value: 1 } };
   cg.computeVertexNormals();
   S.add(new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ color: "#2a211b", roughness: 1, side: THREE.DoubleSide, flatShading: true })));
   const l = new THREE.PointLight("#ff6a20", 60, 80, 1.4); l.position.set(0, 6, 0); S.add(l); S.userData.luce = l;
-  S.add(new THREE.AmbientLight("#2a1a12", .6));
+  S.add(new THREE.AmbientLight("#3a2418", .9));
 }
 
 /* SET 3 · la Margherita */
@@ -375,7 +376,7 @@ function nuovaPizza() {
   const pz = nuovaPizza(); S.add(pz); S.userData.pizza = pz;
   const k = new THREE.SpotLight("#ffe2b8", 260, 60, .55, .7, 1.6); k.position.set(-6, 22, 8); k.target = pz; S.add(k);
   const r = new THREE.PointLight("#ff8a3a", 18, 40, 1.5); r.position.set(8, 4, -6); S.add(r);
-  S.add(new THREE.AmbientLight("#30241c", .8));
+  S.add(new THREE.AmbientLight("#3a2c22", 1.15));
 }
 
 /* SET 4 · il forno a legna e la tavola */
@@ -433,8 +434,8 @@ const fiamme = [];
   const tavolo = new THREE.Mesh(new THREE.BoxGeometry(14, .5, 8), new THREE.MeshStandardMaterial({ map: T_LEGNO, roughness: .7 })); tavolo.position.set(0, .75, 1.5); S.add(tavolo);
   const pz = nuovaPizza(); pz.scale.setScalar(.42); pz.position.set(0, 1.02, 1.5); S.add(pz); S.userData.pizza = pz;
   const tl = new THREE.SpotLight("#ffe6c4", 90, 30, .5, .8, 1.5); tl.position.set(-3, 9, 6); tl.target = pz; S.add(tl);
-  S.add(new THREE.AmbientLight("#2a1c14", .7));
-  const fill = new THREE.PointLight("#8aa0ff", 6, 40, 1.5); fill.position.set(-7, 6, -10); S.add(fill);
+  S.add(new THREE.AmbientLight("#3a2a1e", 1.2));
+  const fill = new THREE.PointLight("#8aa0ff", 10, 40, 1.5); fill.position.set(-7, 6, -10); S.add(fill);
 }
 
 /* ── vapore e braci 3D, condivisi ── */
@@ -538,7 +539,7 @@ function disegna(p, tempo, dt) {
     const k = intro * (1 - fa(p, 0, .1)) + fa(p, 0, .1);       // se scorri, si va avanti subito
     r.pos.lerpVectors(INTRO_POS, r.pos, k); r.guarda.lerpVectors(INTRO_GUARDA, r.guarda, liscio(k));
   }
-  renderer.toneMappingExposure = 1.05 * (fermo ? 1 : .08 + .92 * liscio(cl(tempo / 2.2)));
+  renderer.toneMappingExposure = 1.3 * (fermo ? 1 : .2 + .8 * liscio(cl(tempo / 1.6)));
   camera.position.copy(r.pos); camera.lookAt(r.guarda);
   if (!fermo) { camera.position.x += Math.sin(tempo * .5) * .15 * (r.set === "vulcano" ? 4 : 1); camera.position.y += Math.sin(tempo * .37) * .1; }
   // nei cambi di scena: un colpo di zoom e un filo di rollio, veloce
@@ -553,12 +554,12 @@ function disegna(p, tempo, dt) {
   if (r.set === "vulcano") {
     const acc = fa(p, 0, .22);
     SET.vulcano.userData.pennacchio(tempo, .6 + acc * .5 + fa(p, .2, .34) * .3);
-    scena.fog.color.set("#1a120d"); scena.fog.density = .0011 + fa(p, .27, .345) * .02;
+    scena.fog.color.set("#3a3040"); scena.fog.density = .0011 + fa(p, .27, .345) * .02;
     braci.aggiorna(v3(0, 150, -400), 140, tempo);
     braci.pts.material.size = 1.4;
     // rovine in ombra all'apertura, poi la luna le scopre mentre si sale verso il vulcano
     const sc = fa(p, .04, .17), L = SET.vulcano.userData.luci;
-    L.luna.intensity = .18 + sc * 1.12; L.cielo2.intensity = .35 + sc * .55;
+    L.luna.intensity = .4 + sc * 1.1; L.cielo2.intensity = .6 + sc * .6;
   } else if (r.set === "cuore") {
     uCuore.tempo.value = tempo; uCuore.forza.value = .7 + fa(p, .345, .45) * .3;
     SET.cuore.userData.sfera.rotation.y = tempo * .05 + p * 3;
@@ -572,7 +573,7 @@ function disegna(p, tempo, dt) {
   } else {
     SET.forno.userData.fuocoPunti(fermo ? 1.3 : tempo);
     SET.forno.userData.fuoco.intensity = 42 + Math.sin(tempo * 9) * 7 + Math.sin(tempo * 23) * 4;
-    scena.fog.color.set("#120d0a"); scena.fog.density = .01;
+    scena.fog.color.set("#1e1712"); scena.fog.density = .006;
     braci.aggiorna(v3(6000 + 1.5, 1.5, -3.5), 3.2, tempo); braci.pts.material.size = .1;
   }
   composer.render();

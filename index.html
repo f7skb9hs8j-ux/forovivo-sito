@@ -64,9 +64,9 @@ a{color:inherit}
 .storia canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tela3d{background:#0a0807}
 .velo{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(to top,rgba(8,6,5,.78) 0%,rgba(8,6,5,.25) 38%,rgba(8,6,5,0) 60%),
-             linear-gradient(to right,rgba(8,6,5,.45),rgba(8,6,5,0) 55%)}
-.capitolo{position:absolute;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:clamp(64px,11vh,120px);
+  background:linear-gradient(to top,rgba(8,6,5,.6) 0%,rgba(8,6,5,.16) 36%,rgba(8,6,5,0) 58%),
+             linear-gradient(to right,rgba(8,6,5,.3),rgba(8,6,5,0) 50%)}
+.capitolo{position:absolute;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:clamp(92px,13vh,132px);text-shadow:0 2px 22px rgba(0,0,0,.45);
   color:var(--bianco);opacity:0;visibility:hidden;max-width:820px;transition:opacity .35s,visibility 0s .35s}
 .capitolo.dentro{opacity:1;visibility:visible;transition:opacity .2s}
 /* lettere che salgono una dopo l'altra */
@@ -99,10 +99,24 @@ a{color:inherit}
 .indice{position:absolute;right:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
 .indice i{display:block;width:3px;height:22px;border-radius:2px;background:rgba(255,255,255,.22);transition:background .3s,height .3s}
 .indice i.on{background:var(--oro);height:34px}
-.scorri{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.scorri i{display:block;width:1px;height:34px;background:linear-gradient(var(--oro),transparent);animation:goccia 2.2s ease-in-out infinite}
+/* la pillola che invita a salire sul Vesuvio */
+.verso{position:absolute;left:16px;right:16px;margin-inline:auto;width:fit-content;bottom:clamp(16px,3vh,28px);transform:translateY(24px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:12px;padding:9px 18px 9px 9px;
+  border:1px solid rgba(230,201,126,.65);border-radius:40px;background:rgba(12,9,7,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--bianco);font:inherit;text-align:left;cursor:pointer;transition:opacity .45s,transform .55s cubic-bezier(.2,.9,.2,1),border-color .3s,box-shadow .3s}
+.verso.on{opacity:1;transform:none;pointer-events:auto}
+.verso:hover,.verso:focus-visible{border-color:var(--oro-chiaro);box-shadow:0 0 0 4px rgba(201,162,74,.18)}
+.verso .freccia{flex:none;width:38px;height:38px;border-radius:50%;background:var(--oro);color:var(--lava);display:grid;place-items:center}
+.verso .freccia svg{width:18px;height:18px;animation:salta 1.6s ease-in-out infinite}
+.verso.cima .freccia{box-shadow:0 0 0 0 rgba(255,140,60,.7);animation:pulsa 1.8s ease-out infinite}
+.verso b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.verso .quota{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--oro-chiaro);font-variant-numeric:tabular-nums;white-space:nowrap}
+.verso .linea{display:block;width:96px;height:3px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.verso .linea i{display:block;height:100%;background:linear-gradient(90deg,var(--oro),#ff8a3c);transform-origin:left;transform:scaleX(0)}
+@keyframes salta{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 rgba(255,140,60,.7)}100%{box-shadow:0 0 0 14px rgba(255,140,60,0)}}
 @keyframes goccia{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-@media (max-width:640px){.indice{display:none}.capitolo{bottom:70px}}
+@media (max-width:640px){.indice{display:none}.capitolo{bottom:96px}}
 
 /* ── Frase che si accende ──────────────────────────── */
 .frase{background:var(--lava);color:var(--bianco);height:150vh;position:relative}
@@ -113,7 +127,7 @@ a{color:inherit}
 .frase .p.oro{color:var(--oro-chiaro)}
 
 /* ── La giostra delle pizze ───────────────────────── */
-.giostra{height:420vh;position:relative;background:radial-gradient(120% 80% at 50% 62%,#2a1f14 0%,#120e0a 55%,#0b0908 100%);color:var(--bianco)}
+.giostra{height:420vh;position:relative;background:radial-gradient(120% 80% at 50% 58%,#4a3520 0%,#1f1710 55%,#120e0b 100%);color:var(--bianco)}
 .giostra .fissa{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .giostra-testa{position:absolute;top:clamp(80px,12vh,130px);left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);display:flex;justify-content:space-between;align-items:end;gap:20px;z-index:2;pointer-events:none}
 .giostra-testa small{display:block;color:var(--oro-chiaro);font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
@@ -247,7 +261,7 @@ footer .indirizzo-piede:hover{color:var(--oro-chiaro)}
 
 @media (prefers-reduced-motion:reduce){
   .frase{height:auto}.frase .fissa{position:static;padding-block:120px}.frase .p{opacity:1}
-  .scorri{display:none}
+  .verso .freccia svg,.verso.cima .freccia{animation:none}
 }
 </style>
 </head>
@@ -310,7 +324,11 @@ footer .indirizzo-piede:hover{color:var(--oro-chiaro)}
     </div>
 
     <div class="indice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="scorri" id="scorri" aria-hidden="true"><span data-it="Scorri" data-en="Scroll">Scorri</span><i></i></div>
+    <button class="verso" id="verso" type="button">
+      <span class="freccia" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      <span><b id="versoTesto">Scorri per avvicinarti al cratere</b>
+      <span class="quota" aria-hidden="true"><span>Pompei</span><span class="linea"><i id="versoBarra"></i></span><span id="versoQuota">14 m</span></span></span>
+    </button>
   </div>
 </section>
 
@@ -1058,6 +1076,33 @@ function colpo(p,tempo){
   ctx.globalCompositeOperation="source-over";
 }
 
+/* ── la pillola «verso il cratere»: dice cosa succede scorrendo, e con un tocco ti ci porta ──
+   quote vere: Pompei 14 m sul mare, il Vesuvio 1.281 m */
+const verso=document.getElementById("verso"), versoTesto=document.getElementById("versoTesto"),
+      versoBarra=document.getElementById("versoBarra"), versoQuota=document.getElementById("versoQuota");
+const VERSO={
+  it:["Scorri per avvicinarti al cratere","Sei sul cratere · scorri per entrare"],
+  en:["Scroll to climb to the crater","You're at the crater · scroll to go in"]};
+let versoFase=-2, versoLingua="", versoQ=-1, versoK=-1;
+function aggiornaVerso(p){
+  const pronta=fermo||tempo>1.9||p>.015;               // arriva quando la luce è salita
+  const fase=!pronta?-1: p<.285?0: p<.338?1: 2;
+  if(fase!==versoFase||lang!==versoLingua){
+    versoFase=fase; versoLingua=lang;
+    verso.classList.toggle("on",fase===0||fase===1); verso.classList.toggle("cima",fase===1);
+    if(fase>=0&&fase<2){ versoTesto.textContent=VERSO[lang][fase]; verso.setAttribute("aria-label",VERSO[lang][fase]); }
+    verso.tabIndex=(fase===0||fase===1)?0:-1;
+  }
+  const k=fa(p,0,.29), q=Math.round(14+(1281-14)*k);
+  if(Math.abs(k-versoK)>.002){ versoK=k; versoBarra.style.transform=`scaleX(${k.toFixed(3)})`; }
+  if(q!==versoQ){ versoQ=q; versoQuota.textContent=q.toLocaleString(lang==="it"?"it-IT":"en-GB")+" m"; }
+}
+verso.addEventListener("click",()=>{
+  // un tocco: sale fino al cratere; se sei già in cima, entra nel vulcano
+  const meta=versoFase===1?.40:.31, alto=sezione.offsetTop+meta*(sezione.offsetHeight-innerHeight);
+  scrollTo({top:alto,behavior:fermo?"auto":"smooth"});
+});
+
 /* ── regia ── */
 let pv=0, ultimo=performance.now(), tempo=0, attivo=true, sporca=true;
 function progresso(){const r=sezione.getBoundingClientRect();return cl(-r.top/(sezione.offsetHeight-innerHeight));}
@@ -1098,7 +1143,7 @@ function fotogramma(ora){
   });
   const att=capitoli.findIndex(c=>p<= +c.dataset.a+.02);
   tacche.forEach((t,i)=>t.classList.toggle("on",i===(att<0?5:att)));
-  document.getElementById("scorri").style.opacity=1-fa(p,0,.04);
+  aggiornaVerso(p);
 
   if(attivo) requestAnimationFrame(fotogramma);
 }
