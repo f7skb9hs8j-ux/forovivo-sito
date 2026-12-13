@@ -345,8 +345,8 @@ const MAT_CREMA = new THREE.MeshPhysicalMaterial({ color: "#c2c97a", roughness: 
 const GEO_GOCCIA = new THREE.SphereGeometry(1, 20, 12);
 const GEO_GRANELLA = new THREE.DodecahedronGeometry(.055, 0);
 // fior di latte: pezzi sciolti dal forno, bianchi e lucidi, col bordo che si scioglie nel pomodoro
-const MAT_FIOR = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, metalness: 0, clearcoat: .45, clearcoatRoughness: .35, emissive: "#3a3022", emissiveIntensity: .6 });
-const C_LATTE = new THREE.Color("#fffcf6"), C_ORLO = new THREE.Color("#f3d5b5"), C_DORATO = new THREE.Color("#d9a764");
+const MAT_FIOR = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .4, metalness: 0, clearcoat: .45, clearcoatRoughness: .35, emissive: "#38342e", emissiveIntensity: .55 });
+const C_LATTE = new THREE.Color("#ffffff"), C_ORLO = new THREE.Color("#f5dcc2"), C_DORATO = new THREE.Color("#d9a764");
 function pezzoFior(k) {
   const NA = 48, NR = 10, pos = [0, 0, 0], col = [C_LATTE.r, C_LATTE.g, C_LATTE.b], idx = [], c = new THREE.Color();
   const f1 = rnd() * 6.28, f2 = rnd() * 6.28, f3 = rnd() * 6.28, sx = 1 + rnd() * .3, sz = .85 + rnd() * .25, h = (.19 + rnd() * .08) * k;
