@@ -70,11 +70,12 @@ a{color:inherit}
   color:var(--bianco);opacity:0;visibility:hidden;max-width:820px;transition:opacity .35s,visibility 0s .35s}
 .capitolo.dentro{opacity:1;visibility:visible;transition:opacity .2s}
 /* lettere che salgono una dopo l'altra */
-.capitolo .parola{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
-.capitolo .lt{display:inline-block;transform:translateY(105%) rotate(8deg);transform-origin:0 100%;
+/* spazio sotto per le gambe di g, p, y: senza, «Margherita» si leggeva «Marqherita» */
+.capitolo .parola{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:top;padding-bottom:.24em;margin-bottom:-.24em}
+.capitolo .lt{display:inline-block;transform:translateY(125%) rotate(8deg);transform-origin:0 100%;
   transition:transform .55s cubic-bezier(.2,.9,.15,1.05);transition-delay:calc(var(--i)*22ms)}
 .capitolo.dentro .lt{transform:none}
-.capitolo.uscito .lt{transform:translateY(-105%) rotate(-4deg);transition-duration:.3s;transition-delay:calc(var(--i)*10ms)}
+.capitolo.uscito .lt{transform:translateY(-125%) rotate(-4deg);transition-duration:.3s;transition-delay:calc(var(--i)*10ms)}
 .capitolo .num-cap,.capitolo .riga,.capitolo .riapertura,.capitolo .azioni{opacity:0;transform:translateY(18px);transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.2,1)}
 .capitolo.dentro .num-cap{opacity:1;transform:none}
 .capitolo.dentro .riga{opacity:1;transform:none;transition-delay:.12s}
@@ -84,6 +85,7 @@ a{color:inherit}
 .capitolo .num-cap{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--oro-chiaro);margin-bottom:10px}
 .capitolo .num-cap::after{content:"";width:48px;height:1px;background:var(--oro)}
 .capitolo h1,.capitolo h2{font-family:var(--serif);font-weight:400;font-size:clamp(66px,12vw,184px);line-height:.9;letter-spacing:-.015em}
+.capitolo .gambe{padding-bottom:.1em} /* titoli con g, p, y: la coda non tocca la riga sotto */
 .capitolo .riga{margin-top:14px;font-size:clamp(17px,1.7vw,22px);color:rgba(255,255,255,.86);max-width:44ch}
 .capitolo .riapertura{display:inline-block;margin-top:20px;padding:6px 16px;border:1px solid var(--oro);border-radius:30px;color:var(--oro-chiaro);font-size:14px}
 .capitolo .dove{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--oro-chiaro)}
@@ -151,8 +153,8 @@ a{color:inherit}
   background:radial-gradient(circle,rgba(201,162,74,.28),rgba(201,162,74,0) 62%);pointer-events:none}
 .scheda-pizza{position:absolute;left:0;right:0;bottom:clamp(26px,6vh,60px);text-align:center;z-index:2;padding:0 20px;pointer-events:none}
 .scheda-pizza .n{font-size:13px;color:var(--oro-chiaro);letter-spacing:.14em}
-.scheda-pizza h3{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,62px);line-height:1.05;margin-top:4px;min-height:1.05em}
-.scheda-pizza p{color:rgba(255,255,255,.78);font-size:clamp(15px,1.4vw,18px);max-width:46ch;margin:8px auto 0;min-height:3.1em}
+.scheda-pizza h3{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,62px);line-height:1.05;margin-top:4px;min-height:1.05em;text-wrap:balance}
+.scheda-pizza p{color:rgba(255,255,255,.78);font-size:clamp(15px,1.4vw,18px);max-width:46ch;margin:8px auto 0;min-height:3.1em;text-wrap:balance}
 .scheda-pizza .muta{transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.2,1)}
 .scheda-pizza.cambia .muta{opacity:0;transform:translateY(12px);transition:none}
 .frecce{position:absolute;right:clamp(20px,6vw,90px);bottom:clamp(30px,6vh,64px);display:flex;gap:10px;z-index:3}
@@ -571,7 +573,7 @@ function applicaLingua(){
 /* titoli dei capitoli: una lettera alla volta */
 function spezzaCapitoli(){
   document.querySelectorAll(".capitolo h1,.capitolo h2").forEach(t=>{
-    const testo=t.textContent; t.setAttribute("aria-label",testo); let i=0;
+    const testo=t.textContent; t.setAttribute("aria-label",testo); t.classList.toggle("gambe",/[gjpqyç]/.test(testo)); let i=0;
     t.innerHTML=testo.split(" ").map(w=>`<span class="parola" aria-hidden="true">${[...w].map(c=>`<span class="lt" style="--i:${i++}">${c}</span>`).join("")}</span>`).join(" ");
   });
 }
@@ -722,7 +724,25 @@ window.giostra=(function(){
     anello.appendChild(f); return f;
   });
   const fissa=sez.querySelector(".fissa"), testa=sez.querySelector(".giostra-testa");
+  /* La scheda prende l'altezza della pizza col testo più lungo (nome su due righe, ingredienti lunghi):
+     così «01 / 10» resta sempre allo stesso posto e non sale mai sopra il piatto.
+     Si misura su una copia nascosta, per non toccare la scheda vera che legge lo screen reader. */
+  let chiaveScheda="";
+  const nomeVisto=k=>k.replace(/ (\S{1,2})$/,"\u00a0$1"); // «+ 1» resta attaccato: mai un «1» da solo a capo
+  function altezzaScheda(){
+    const chiave=innerWidth+lang; if(chiave===chiaveScheda) return; chiaveScheda=chiave;
+    const prova=scheda.cloneNode(true);
+    prova.removeAttribute("id"); prova.removeAttribute("aria-live"); prova.setAttribute("aria-hidden","true");
+    prova.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+    prova.style.cssText="visibility:hidden;min-height:0"; scheda.after(prova);
+    const [nu,no,ig]=prova.children; let h=0;
+    nomi.forEach((k,i)=>{ const d=piatti.find(p=>p[0]===k);
+      nu.textContent=String(i+1).padStart(2,"0")+" / "+n; no.textContent=nomeVisto(k); ig.textContent=d?(lang==="it"?d[1]:d[2]):"";
+      h=Math.max(h,prova.offsetHeight); });
+    prova.remove(); scheda.style.minHeight=Math.ceil(h)+"px";
+  }
   function misuraG(){
+    altezzaScheda();
     // il piatto davanti (alto circa 1,13 volte la sua misura) sta tra il titolo e il nome della pizza
     const f=fissa.getBoundingClientRect(), su=testa.getBoundingClientRect().bottom-f.top+14, giu=scheda.getBoundingClientRect().top-f.top-18;
     w=Math.round(Math.max(140,Math.min(innerWidth*(innerWidth<760?.56:.27),380,(giu-su)/1.13)));
@@ -791,7 +811,7 @@ window.giostra=(function(){
   function testi(){
     const k=((frontale%n)+n)%n, nome=nomi[k], d=piatti.find(p=>p[0]===nome);
     $("pzNum").textContent=String(k+1).padStart(2,"0")+" / "+n;
-    $("pzNome").textContent=nome;
+    $("pzNome").textContent=nomeVisto(nome);
     $("pzIngr").textContent=d?(lang==="it"?d[1]:d[2]):"";
   }
   let ultimaPos=NaN;
@@ -830,9 +850,11 @@ window.giostra=(function(){
   $("pzPrec").addEventListener("click",()=>{extra-=1;}); $("pzSucc").addEventListener("click",()=>{extra+=1;});
   sez.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft"){extra-=1;} if(e.key==="ArrowRight"){extra+=1;} });
   const rifai=()=>{misuraG();ultimaPos=NaN;disegnaG();};
-  addEventListener("resize",rifai); if(document.fonts) document.fonts.ready.then(rifai);
+  addEventListener("resize",rifai);
+  // quando arriva il font vero le misure cambiano: si rifà tutto, scheda compresa
+  if(document.fonts){ const font=()=>{chiaveScheda="";rifai();}; document.fonts.ready.then(font); document.fonts.addEventListener("loadingdone",font); }
   misuraG(); disegnaG();
-  return {testi:()=>{ if(frontale>=0) testi(); }};
+  return {testi:()=>{ if(frontale>=0) testi(); rifai(); }};
 })();
 
 applicaLingua();
