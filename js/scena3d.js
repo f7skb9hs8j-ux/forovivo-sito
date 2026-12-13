@@ -409,7 +409,7 @@ composer.addPass(new OutputPass());
 let W = 0, H = 0, qualita = 1;
 function dimensiona() {
   W = tela.clientWidth; H = tela.clientHeight;
-  const pr = Math.min(devicePixelRatio || 1, 1.75) * qualita;
+  const pr = Math.min(devicePixelRatio || 1, W < 760 ? 1.5 : 1.6) * qualita;
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   composer.setPixelRatio(pr); composer.setSize(W, H);
   bloom.resolution.set(W * pr / 2, H * pr / 2);
@@ -421,15 +421,31 @@ addEventListener("resize", dimensiona);
 /* qualità automatica: se il telefono fatica, abbassa la risoluzione e poi il bagliore */
 let lenti = 0, campioni = 0;
 function controllaFluidita(dt) {
-  campioni++; if (dt > 1 / 40) lenti++;
-  if (campioni >= 90) {
-    if (lenti > 45) { if (qualita > .6) { qualita -= .2; dimensiona(); } else bloom.enabled = false; }
+  campioni++; if (dt > 1 / 40 && dt < .2) lenti++;
+  if (campioni >= 60) {
+    if (lenti > 30) { if (qualita > .6) { qualita -= .2; dimensiona(); } else bloom.enabled = false; }
     lenti = campioni = 0;
   }
 }
 
+/* ── riscaldamento: ogni scena va disegnata una volta prima di servirla.
+   La prima volta la scheda grafica compila gli shader e carica texture e geometrie:
+   se succede durante il cambio di scena, si vede uno scatto. Lo facciamo subito,
+   una scena per fotogramma, con le luci giuste di quella scena (cambiano gli shader). */
+const daScaldare = Object.keys(SET);
+function scaldaUna(k) {
+  for (const j in SET) SET[j].visible = j === k;
+  const t = TAPPE.filter(x => x[1] === k), m = t[Math.floor(t.length / 2)], off = SET[k].position;
+  camera.position.copy(m[2]).add(off); camera.lookAt(m[3].clone().add(off));
+  const tolti = [];
+  SET[k].traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; tolti.push(o); } });
+  composer.render();
+  tolti.forEach(o => { o.frustumCulled = true; });
+}
+
 /* ── disegno di un fotogramma ── */
 function disegna(p, tempo, dt) {
+  if (daScaldare.length) { scaldaUna(daScaldare.shift()); dt = 0; }   // poi il fotogramma vero lo copre
   if (dt) controllaFluidita(dt);
   const r = regia(p);
   for (const k in SET) SET[k].visible = k === r.set;

@@ -119,11 +119,12 @@ a{color:inherit}
 .palco{position:absolute;inset:0;perspective:1300px;perspective-origin:50% 38%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .palco.presa{cursor:grabbing}
 .anello{position:absolute;left:50%;top:46%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-.fetta{position:absolute;left:calc(var(--w)/-2);top:calc(var(--w)/-2);width:var(--w);height:var(--w);transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fetta{position:absolute;left:calc(var(--w)/-2);top:calc(var(--w)/-2);width:var(--w);height:var(--w);transform-style:flat;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .fetta .piatto{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#f4efe6 0 62%,#d9d1c3 66%,#efe9df 70%,rgba(0,0,0,0) 71%);
   box-shadow:0 40px 60px -20px rgba(0,0,0,.75)}
 .fetta canvas{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;animation:gira 60s linear infinite}
 .fetta:nth-child(2n) canvas{animation-direction:reverse;animation-duration:75s}
+.fetta .buio{position:absolute;inset:0;border-radius:50%;background:#0b0908;pointer-events:none;will-change:opacity}
 .fetta .ombra{position:absolute;left:10%;right:10%;bottom:-16%;height:14%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.6),rgba(0,0,0,0) 70%);transform:rotateX(80deg)}
 @keyframes gira{to{transform:rotate(360deg)}}
 .bagliore{position:absolute;left:50%;top:46%;width:min(90vw,820px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
@@ -605,27 +606,35 @@ function misura(){
   if(menuPinned){
     menuLarghezza = Math.max(0, bin.scrollWidth - innerWidth);
     menu.style.height = (innerHeight + menuLarghezza) + "px";
+    // centro di ogni scheda, misurato una volta sola (il binario si sposta solo in orizzontale)
+    bin.style.transform=""; schede=[...bin.querySelectorAll(".scheda")];
+    schede.forEach(c=>c.style.transform="");
+    schedeX=schede.map(c=>{const r=c.getBoundingClientRect();return r.left+r.width/2;});
+    ultimoMp=-1;
   }else{ menu.style.height=""; bin.style.transform=""; }
+  altezzaStoria=$("apertura").offsetHeight;
 }
+let schede=[], altezzaStoria=0;
 
+let schedeX=[], ultimoMp=-1;
 function aggiorna(){
-  const y=scrollY;
-  $("barra").classList.toggle("piena", y > $("apertura").offsetHeight - innerHeight*0.6);
-
-  if(!ridotto){
-    // Frase
-    const fr=$("frase"), r=fr.getBoundingClientRect();
-    const fp=clamp(-r.top/(fr.offsetHeight-innerHeight));
+  // prima tutte le letture…
+  const y=scrollY, piena=y > altezzaStoria - innerHeight*0.6;
+  const fr=$("frase").getBoundingClientRect(), m=$("menu").getBoundingClientRect();
+  // …poi le scritture, così il browser non ricalcola la pagina a metà
+  $("barra").classList.toggle("piena", piena);
+  if(!ridotto && fr.bottom>0 && fr.top<innerHeight){
+    const fp=clamp(-fr.top/(fr.height-innerHeight));
     const acc=Math.floor(fp*1.15*paroleFrase.length);
     paroleFrase.forEach((w,i)=>w.classList.toggle("on",i<acc));
   }
-  // Menù orizzontale
-  if(menuPinned){
-    const m=$("menu"), r=m.getBoundingClientRect();
-    const mp=clamp(-r.top/(m.offsetHeight-innerHeight||1));
-    $("binario").style.transform=`translateX(${-mp*menuLarghezza}px)`;
+  if(menuPinned && m.bottom>0 && m.top<innerHeight){
+    const mp=clamp(-m.top/(m.height-innerHeight||1));
+    if(Math.abs(mp-ultimoMp)<1e-4) return; ultimoMp=mp;
+    const sx=-mp*menuLarghezza;
+    $("binario").style.transform=`translateX(${sx}px)`;
     $("barraMenu").style.width=(mp*100)+"%";
-    if(!ridotto) $("binario").querySelectorAll(".scheda").forEach(c=>{const r=c.getBoundingClientRect(),d=cl(((r.left+r.width/2)-innerWidth/2)/innerWidth,-1,1);
+    if(!ridotto) schede.forEach((c,i)=>{const d=cl((schedeX[i]+sx-innerWidth/2)/innerWidth,-1,1);
       c.style.transform=`rotateY(${(-d*22).toFixed(2)}deg) scale(${(1-Math.abs(d)*.08).toFixed(3)})`;});
     const n=MENU.length+1;
     $("contaScheda").textContent=`${Math.min(n,1+Math.round(mp*(n-1)))} / ${n}`;
@@ -666,6 +675,7 @@ window.giostra=(function(){
     const c=document.createElement("canvas"); c.width=c.height=560;
     disegnaPizzaFV(c.getContext("2d"),560,RICETTE_FV[nome],11+i*7);
     f.innerHTML='<div class="ombra"></div><div class="piatto"></div>'; f.appendChild(c);
+    const v=document.createElement("div"); v.className="buio"; f.appendChild(v); f._buio=v;
     f.setAttribute("role","img"); f.setAttribute("aria-label",nome);
     anello.appendChild(f); return f;
   });
@@ -684,13 +694,15 @@ window.giostra=(function(){
     $("pzNome").textContent=nome;
     $("pzIngr").textContent=d?(lang==="it"?d[1]:d[2]):"";
   }
+  let ultimaPos=NaN;
   function disegnaG(){
+    if(Math.abs(pos-ultimaPos)<2e-4) return; ultimaPos=pos;
     anello.style.transform=`translateZ(${-R}px) rotateX(-9deg) rotateY(${(-pos*passo).toFixed(3)}deg)`;
     fette.forEach((f,i)=>{
       let d=((i-pos)%n+n)%n; if(d>n/2) d-=n;
       const a=Math.abs(d), luce=Math.max(.28,1-a*.26), su=Math.max(0,1-a)*.12;
       f.style.transform=`rotateY(${i*passo}deg) translateZ(${R}px) rotateX(${(52-Math.max(0,1-a)*34).toFixed(2)}deg) scale(${(1+su).toFixed(3)})`;
-      f.style.filter=`brightness(${luce.toFixed(3)}) saturate(${(.6+luce*.4).toFixed(3)})`;
+      f._buio.style.opacity=(1-luce).toFixed(3);
       f.style.zIndex=String(100-Math.round(a*10));
     });
     const k=Math.round(pos);
@@ -716,7 +728,7 @@ window.giostra=(function(){
   palco.addEventListener("pointerup",lascia); palco.addEventListener("pointercancel",lascia);
   $("pzPrec").addEventListener("click",()=>{extra-=1;}); $("pzSucc").addEventListener("click",()=>{extra+=1;});
   sez.addEventListener("keydown",e=>{ if(e.key==="ArrowLeft"){extra-=1;} if(e.key==="ArrowRight"){extra+=1;} });
-  addEventListener("resize",()=>{misuraG();disegnaG();});
+  addEventListener("resize",()=>{misuraG();ultimaPos=NaN;disegnaG();});
   misuraG(); disegnaG();
   return {testi:()=>{ if(frontale>=0) testi(); }};
 })();
@@ -740,7 +752,7 @@ const fermo=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let W=0,H=0,dpr=1;
 function dimensiona(){
-  dpr=Math.min(2,devicePixelRatio||1);
+  dpr=(window.Scena3D&&window.Scena3D.pronta)?1:Math.min(2,devicePixelRatio||1);
   W=tela.clientWidth; H=tela.clientHeight;
   tela.width=Math.round(W*dpr); tela.height=Math.round(H*dpr);
 }
@@ -1040,7 +1052,7 @@ function colpo(p,tempo){
 }
 
 /* ── regia ── */
-let pv=0, ultimo=performance.now(), tempo=0, attivo=true;
+let pv=0, ultimo=performance.now(), tempo=0, attivo=true, sporca=true;
 function progresso(){const r=sezione.getBoundingClientRect();return cl(-r.top/(sezione.offsetHeight-innerHeight));}
 
 function fotogramma(ora){
@@ -1048,9 +1060,10 @@ function fotogramma(ora){
   const pt=progresso(); pv+= (pt-pv)*(fermo?1:Math.min(1,dt*7));
   if(Math.abs(pt-pv)<.0004) pv=pt;
   const p=pv, R=Math.min(W,H)*(W<H?.42:.34);
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,tela.width,tela.height);
+  if(sporca){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,tela.width,tela.height);sporca=false;}
 
   const treD=!foto.length&&window.Scena3D&&window.Scena3D.pronta;
+  if(treD&&dpr!==1) dimensiona();
   if(treD){ try{ window.Scena3D.disegna(p,tempo,dt); }catch(e){ window.Scena3D.pronta=false; document.getElementById("tela3d").style.display="none"; console.warn("3D spento:",e); } }
   if(treD || !(foto.length&&disegnaFoto(p))){
     if(!treD){
@@ -1066,6 +1079,7 @@ function fotogramma(ora){
     colpo(p,tempo);
     const braciIntensita=p<.36?.35+fa(p,.05,.3)*.65:p<.555?1:p<.79?.15:.5;
     disegnaBraci(treD?braciIntensita*.4:braciIntensita,dt,tempo);
+    sporca=true;
   }
 
   // testi dei capitoli
