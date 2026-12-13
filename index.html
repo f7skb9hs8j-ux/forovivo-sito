@@ -17,7 +17,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Restaurant","name":"Foro Vivo",
  "servesCuisine":["Pizza","Italiana","Campana"],"priceRange":"10-20 €",
- "address":{"@type":"PostalAddress","addressLocality":"Pompei","addressRegion":"NA","addressCountry":"IT"}}
+ "address":{"@type":"PostalAddress","streetAddress":"Via Villa dei Misteri, 3","postalCode":"80045","addressLocality":"Pompei","addressRegion":"NA","addressCountry":"IT"},
+ "hasMap":"https://www.google.com/maps/search/?api=1&query=Foro+Vivo%2C+Via+Villa+dei+Misteri+3%2C+80045+Pompei+NA"}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,6 +86,8 @@ a{color:inherit}
 .capitolo h1,.capitolo h2{font-family:var(--serif);font-weight:400;font-size:clamp(66px,12vw,184px);line-height:.9;letter-spacing:-.015em}
 .capitolo .riga{margin-top:14px;font-size:clamp(17px,1.7vw,22px);color:rgba(255,255,255,.86);max-width:44ch}
 .capitolo .riapertura{display:inline-block;margin-top:20px;padding:6px 16px;border:1px solid var(--oro);border-radius:30px;color:var(--oro-chiaro);font-size:14px}
+.capitolo .dove{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--oro-chiaro)}
+.capitolo .dove svg{width:18px;height:18px;flex:none}
 .capitolo.finale h2{font-size:clamp(46px,7vw,104px);line-height:1}
 .azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:40px;font-size:15px;font-weight:500;text-decoration:none;border:1px solid transparent;cursor:pointer}
@@ -237,6 +240,8 @@ a{color:inherit}
 
 footer{background:var(--lava);color:rgba(255,255,255,.6);padding:34px clamp(20px,6vw,90px);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 footer .marchio{color:var(--bianco);font-size:20px}
+footer .indirizzo-piede{color:inherit;text-decoration:none;border-bottom:1px solid rgba(201,162,74,.5)}
+footer .indirizzo-piede:hover{color:var(--oro-chiaro)}
 
 [hidden]{display:none!important}
 
@@ -297,6 +302,7 @@ footer .marchio{color:var(--bianco);font-size:20px}
       <div class="num-cap" data-it="06 Tavola" data-en="06 Table">06 Tavola</div>
       <h2 data-it="Il tuo tavolo è pronto" data-en="Your table is ready">Il tuo tavolo è pronto</h2>
       <p class="riga" data-it="Un posto informale e tranquillo per sedersi durante o dopo la visita agli Scavi: pizze dal forno a legna, primi della tradizione, burger e una carta di vini tra Campania e resto d'Italia." data-en="A relaxed place to sit down during or after your visit to the ruins: wood-fired pizza, traditional pasta, burgers and a wine list from Campania and across Italy.">Un posto informale e tranquillo per sedersi durante o dopo la visita agli Scavi: pizze dal forno a legna, primi della tradizione, burger e una carta di vini tra Campania e resto d'Italia.</p>
+      <p class="riga dove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Via Villa dei Misteri, 3 · Pompei</p>
       <div class="azioni">
         <a class="btn btn-oro" href="#menu" data-it="Guarda il menù" data-en="See the menu">Guarda il menù</a>
         <a class="btn btn-vuoto" data-mappa target="_blank" rel="noopener" data-it="Indicazioni" data-en="Directions">Indicazioni</a>
@@ -398,7 +404,7 @@ footer .marchio{color:var(--bianco);font-size:20px}
         <span data-it="Indicazioni" data-en="Directions">Indicazioni</span></a>
     </div>
     <div class="info">
-      <div><h3 data-it="Indirizzo" data-en="Address">Indirizzo</h3><p id="infoIndirizzo">Pompei (NA)</p></div>
+      <div><h3 data-it="Indirizzo" data-en="Address">Indirizzo</h3><p id="infoIndirizzo">Via Villa dei Misteri, 3<br>80045 Pompei (NA)</p></div>
       <div><h3 data-it="Orari" data-en="Opening hours">Orari</h3><p id="infoOrari" data-it="Riapriamo a marzo 2027" data-en="Reopening in March 2027">Riapriamo a marzo 2027</p></div>
       <div><h3 data-it="Forno" data-en="Oven">Forno</h3><p data-it="A legna, per tutte le pizze" data-en="Wood-fired, for every pizza">A legna, per tutte le pizze</p></div>
       <div><h3 data-it="Su Google" data-en="On Google">Su Google</h3><p data-it="4,6 stelle su 464 recensioni" data-en="4.6 stars from 464 reviews">4,6 stelle su 464 recensioni</p></div>
@@ -410,6 +416,7 @@ footer .marchio{color:var(--bianco);font-size:20px}
 <footer>
   <span class="marchio">Foro <span style="color:var(--oro)">Vivo</span></span>
   <span data-it="Ristorante a Pompei" data-en="Restaurant in Pompeii">Ristorante a Pompei</span>
+  <a class="indirizzo-piede" data-mappa target="_blank" rel="noopener">Via Villa dei Misteri, 3 – 80045 Pompei (NA)</a>
 </footer>
 
 <script src="js/pizze.js"></script>
@@ -420,9 +427,9 @@ footer .marchio{color:var(--bianco);font-size:20px}
 const CONTATTI = {
   telefono:  "",
   whatsapp:  "",
-  indirizzo: "",          // es. "Via ..., Pompei (NA)"
+  indirizzo: "Via Villa dei Misteri, 3 – 80045 Pompei (NA)",
   orari:     "",          // es. "Tutti i giorni 12–23"
-  mappa:     "https://www.google.com/maps/search/?api=1&query=Foro+Vivo+Pompei"
+  mappa:     "https://www.google.com/maps/search/?api=1&query=Foro+Vivo%2C+Via+Villa+dei+Misteri+3%2C+80045+Pompei+NA"
 };
 
 /* ═══ MENÙ (dal gestionale) ═══════════════════════════ */
@@ -551,7 +558,7 @@ document.getElementById("lingua").addEventListener("click",()=>{
   const pulito = n => n.replace(/[^\d+]/g,"");
   if(CONTATTI.telefono){ const a=document.getElementById("btnChiama"); a.href="tel:"+pulito(CONTATTI.telefono); a.hidden=false; }
   if(CONTATTI.whatsapp){ const a=document.getElementById("btnWhatsapp"); a.href="https://wa.me/"+pulito(CONTATTI.whatsapp).replace("+",""); a.hidden=false; }
-  if(CONTATTI.indirizzo) document.getElementById("infoIndirizzo").textContent=CONTATTI.indirizzo;
+  if(CONTATTI.indirizzo){ const parti=CONTATTI.indirizzo.split(" – "); document.getElementById("infoIndirizzo").replaceChildren(...parti.flatMap((t,i)=>i?[document.createElement("br"),t]:[t])); }
   if(CONTATTI.orari){ const p=document.getElementById("infoOrari"); p.removeAttribute("data-it"); p.removeAttribute("data-en"); }
 })();
 
