@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foro Vivo · Pompei</title>
+<meta name="description" content="Foro Vivo, ristorante a Pompei a due passi dagli Scavi: pizza, cucina campana, panini e una carta di vini italiani.">
+<meta name="theme-color" content="#14110d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-180.png">
+<meta property="og:type" content="restaurant">
+<meta property="og:title" content="Foro Vivo · Pompei">
+<meta property="og:description" content="Ristorante a Pompei, a due passi dagli Scavi: pizza dal forno a legna, cucina, burger e vini.">
+<meta property="og:image" content="anteprima.jpg">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Foro Vivo",
+ "servesCuisine":["Pizza","Italiana","Campana"],"priceRange":"10-20 €",
+ "address":{"@type":"PostalAddress","addressLocality":"Pompei","addressRegion":"NA","addressCountry":"IT"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Token ─────────────────────────────────────────── */
+:root{
+  --lava:#14110d;        /* nero pietra lavica */
+  --lava-2:#211c16;
+  --bianco:#ffffff;
+  --calce:#f3f0ea;       /* bianco calce, solo per fondi secondari */
+  --oro:#c9a24a;
+  --oro-chiaro:#e6c97e;
+  --oro-scuro:#7d5f1c;   /* oro leggibile su bianco */
+  --pietra:#6f675d;
+  --serif:"Marcellus", "Times New Roman", serif;
+  --sans:"Hanken Grotesk", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);font-size:17px;line-height:1.55;color:var(--lava);background:var(--bianco)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--oro);outline-offset:3px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ── Barra in alto ─────────────────────────────────── */
+.barra{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:14px clamp(18px,4vw,48px);color:var(--bianco);transition:background .4s,color .4s}
+.barra.piena{background:rgba(20,17,13,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.marchio{font-family:var(--serif);font-size:22px;letter-spacing:.02em;text-decoration:none}
+.marchio span{color:var(--oro)}
+.barra nav{display:flex;gap:clamp(12px,2.4vw,30px);align-items:center;font-size:15px}
+.barra nav a{text-decoration:none;opacity:.85}
+.barra nav a:hover{opacity:1;color:var(--oro-chiaro)}
+.lingua{background:none;border:1px solid rgba(255,255,255,.35);color:inherit;font:inherit;font-size:13px;
+  padding:4px 10px;border-radius:20px;cursor:pointer}
+.lingua:hover{border-color:var(--oro)}
+@media (max-width:640px){.barra nav a.opz{display:none}}
+
+/* ── Apertura: la storia, dal Vesuvio alla tavola ──── */
+.storia{height:720vh;position:relative;background:#0b0908}
+.storia .scena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.storia canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.velo{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(8,6,5,.78) 0%,rgba(8,6,5,.25) 38%,rgba(8,6,5,0) 60%),
+             linear-gradient(to right,rgba(8,6,5,.45),rgba(8,6,5,0) 55%)}
+.capitolo{position:absolute;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:clamp(64px,11vh,120px);
+  color:var(--bianco);opacity:0;visibility:hidden;will-change:opacity,transform;max-width:820px}
+.capitolo.visibile{visibility:visible}
+.capitolo .num-cap{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--oro-chiaro);margin-bottom:10px}
+.capitolo .num-cap::after{content:"";width:48px;height:1px;background:var(--oro)}
+.capitolo h1,.capitolo h2{font-family:var(--serif);font-weight:400;font-size:clamp(66px,12vw,184px);line-height:.9;letter-spacing:-.015em}
+.capitolo .riga{margin-top:14px;font-size:clamp(17px,1.7vw,22px);color:rgba(255,255,255,.86);max-width:44ch}
+.capitolo .riapertura{display:inline-block;margin-top:20px;padding:6px 16px;border:1px solid var(--oro);border-radius:30px;color:var(--oro-chiaro);font-size:14px}
+.capitolo.finale h2{font-size:clamp(46px,7vw,104px);line-height:1}
+.azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:40px;font-size:15px;font-weight:500;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-oro{background:var(--oro);color:var(--lava)}
+.btn-oro:hover{background:var(--oro-chiaro)}
+.btn-vuoto{border-color:rgba(255,255,255,.45);color:var(--bianco)}
+.btn-vuoto:hover{border-color:var(--oro);color:var(--oro-chiaro)}
+.indice{position:absolute;right:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+.indice i{display:block;width:3px;height:22px;border-radius:2px;background:rgba(255,255,255,.22);transition:background .3s,height .3s}
+.indice i.on{background:var(--oro);height:34px}
+.scorri{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scorri i{display:block;width:1px;height:34px;background:linear-gradient(var(--oro),transparent);animation:goccia 2.2s ease-in-out infinite}
+@keyframes goccia{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:640px){.indice{display:none}.capitolo{bottom:70px}}
+
+/* ── Frase che si accende ──────────────────────────── */
+.frase{background:var(--lava);color:var(--bianco);height:200vh;position:relative}
+.frase .fissa{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;padding:0 clamp(20px,8vw,140px)}
+.frase p{font-family:var(--serif);font-size:clamp(34px,5.6vw,80px);line-height:1.12;max-width:16ch;text-align:center}
+.frase .p{opacity:.14;transition:opacity .25s,color .25s}
+.frase .p.on{opacity:1}
+.frase .p.oro{color:var(--oro-chiaro)}
+
+/* ── Numeri ────────────────────────────────────────── */
+.numeri{background:var(--bianco);padding:clamp(70px,11vw,140px) clamp(20px,6vw,90px)}
+.numeri .griglia{display:grid;grid-template-columns:repeat(4,1fr);max-width:1200px;margin:0 auto;border-top:1px solid var(--lava)}
+.num{padding:26px 18px 0 0}
+.num b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(56px,7.5vw,108px);line-height:1;font-variant-numeric:tabular-nums}
+.num b sup{font-size:.4em;color:var(--oro);vertical-align:.95em;margin-left:4px}
+.num > span{display:block;margin-top:10px;color:var(--pietra);font-size:15px;max-width:20ch}
+@media (max-width:760px){.numeri .griglia{grid-template-columns:1fr 1fr;row-gap:40px;border-top:0}.num{border-top:1px solid var(--lava)}}
+
+/* ── Menù: schede che scorrono di lato ─────────────── */
+.menu{background:var(--calce);position:relative}
+.menu .fissa{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.menu-testa{padding:0 clamp(20px,6vw,90px);margin-bottom:28px;display:flex;justify-content:space-between;align-items:end;gap:20px}
+.menu-testa h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.5vw,76px);line-height:1}
+.menu-testa p{color:var(--pietra);max-width:36ch;font-size:15px}
+.binario{display:flex;gap:22px;perspective:1600px;padding:0 clamp(20px,6vw,90px);will-change:transform}
+.scheda{flex:none;width:min(84vw,410px);height:min(66vh,600px);border-radius:22px;padding:28px 28px 22px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.scheda h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05}
+.scheda .sotto{font-size:14px;margin-top:6px;opacity:.7}
+.scheda ul{list-style:none;margin-top:20px;overflow:auto;flex:1;scrollbar-width:thin}
+.scheda li{padding:10px 0;border-top:1px solid currentColor;border-color:rgba(127,127,127,.25)}
+.scheda li strong{display:block;font-weight:600;font-size:16px}
+.scheda li small{display:block;font-size:14px;opacity:.72;line-height:1.4;margin-top:2px}
+.s-nero{background:var(--lava);color:var(--bianco)}
+.s-nero h3{color:var(--oro-chiaro)}
+.s-bianco{background:var(--bianco);color:var(--lava);box-shadow:0 1px 0 rgba(20,17,13,.08)}
+.s-oro{background:var(--oro);color:var(--lava)}
+.s-oro li{border-color:rgba(20,17,13,.22)}
+.scheda.compatta{width:min(84vw,640px)}
+.scheda.compatta ul{columns:2;column-gap:26px}
+.scheda.compatta li{padding:7px 0;break-inside:avoid}
+@media (max-width:700px){.scheda.compatta ul{columns:1}}
+.scheda.compatta li small{font-size:13px}
+.contatore{padding:22px clamp(20px,6vw,90px) 0;display:flex;align-items:center;gap:14px;color:var(--pietra);font-size:14px}
+.contatore .linea{flex:1;max-width:240px;height:2px;background:rgba(20,17,13,.12);border-radius:2px;overflow:hidden}
+.contatore .linea i{display:block;height:100%;width:0;background:var(--oro-scuro)}
+/* telefono: niente scorrimento bloccato, si sfoglia col dito */
+@media (max-width:700px){
+  .menu{height:auto!important}
+  .menu .fissa{position:static;height:auto;padding:80px 0 60px}
+  .binario{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;padding-bottom:10px;scrollbar-width:none}
+  .binario::-webkit-scrollbar{display:none}
+  .scheda{scroll-snap-align:center;height:auto;max-height:none}
+  .scheda ul{overflow:visible}
+  .menu-testa{flex-direction:column;align-items:start}
+}
+
+/* ── Vini ──────────────────────────────────────────── */
+.vini{background:var(--lava);color:var(--bianco);padding:clamp(80px,11vw,150px) clamp(20px,6vw,90px)}
+.vini-testa{max-width:1200px;margin:0 auto 50px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end}
+.vini h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.5vw,76px);line-height:1}
+.vini-testa p{color:rgba(255,255,255,.72);max-width:44ch}
+.filtri{display:flex;flex-wrap:wrap;gap:8px;max-width:1200px;margin:0 auto 34px}
+.filtri button{font:inherit;font-size:15px;padding:8px 18px;border-radius:30px;border:1px solid rgba(255,255,255,.3);background:none;color:var(--bianco);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.filtri button[aria-pressed="true"]{background:var(--oro);border-color:var(--oro);color:var(--lava)}
+.filtri button:hover{border-color:var(--oro)}
+.carta{max-width:1200px;margin:0 auto;columns:2;column-gap:70px}
+.vino{break-inside:avoid;display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+.vino strong{font-weight:500;font-size:17px}
+.vino em{font-style:normal;color:rgba(255,255,255,.6);font-size:14px;grid-column:1}
+.vino .calice{grid-row:1/3;grid-column:2;align-self:center;font-size:13px;color:var(--oro-chiaro);white-space:nowrap}
+@media (max-width:760px){.vini-testa{grid-template-columns:1fr}.carta{columns:1}}
+
+/* ── Bar ───────────────────────────────────────────── */
+.bar{background:var(--bianco);padding:clamp(80px,11vw,150px) clamp(20px,6vw,90px)}
+.bar .dentro{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(30px,6vw,90px)}
+.bar h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5.5vw,76px);line-height:1}
+.bar .intro{color:var(--pietra);margin-top:18px;max-width:36ch}
+.bar dl{display:grid;grid-template-columns:auto 1fr;gap:0 28px}
+.bar dt,.bar dd{padding:16px 0;border-top:1px solid rgba(20,17,13,.14)}
+.bar dt{font-family:var(--serif);font-size:22px;color:var(--oro-scuro)}
+.bar dd{color:var(--lava)}
+@media (max-width:760px){.bar .dentro{grid-template-columns:1fr}.bar dl{grid-template-columns:1fr}.bar dd{border-top:0;padding-top:0}}
+
+/* ── Vieni a trovarci ──────────────────────────────── */
+.visita{background:var(--oro);color:var(--lava);padding:clamp(80px,11vw,150px) clamp(20px,6vw,90px);position:relative;overflow:hidden}
+.visita .dentro{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.visita h2{font-family:var(--serif);font-weight:400;font-size:clamp(46px,7vw,110px);line-height:.98;max-width:12ch}
+.visita p.lead{margin-top:22px;max-width:46ch;font-size:18px}
+.visita .azioni{margin-top:34px}
+.visita .btn-nero{background:var(--lava);color:var(--bianco)}
+.visita .btn-nero:hover{background:var(--lava-2)}
+.visita .btn-bordo{border-color:var(--lava);color:var(--lava)}
+.visita .btn-bordo:hover{background:rgba(20,17,13,.08)}
+.info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:60px;border-top:1px solid rgba(20,17,13,.35);padding-top:24px;max-width:1100px}
+.info h3{font-family:var(--serif);font-weight:400;font-size:20px}
+.info p{font-size:15px;margin-top:4px}
+.visita .vesuvio-fondo{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(90px,16vw,230px);opacity:.9}
+.visita{padding-bottom:clamp(150px,22vw,300px)!important}
+.visita .colonna-fondo{position:absolute;right:-40px;bottom:-10px;height:115%;opacity:.16;z-index:0}
+@media (max-width:760px){.info{grid-template-columns:1fr}.visita .vesuvio-fondo{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(90px,16vw,230px);opacity:.9}
+.visita{padding-bottom:clamp(150px,22vw,300px)!important}
+.visita .colonna-fondo{display:none}}
+
+footer{background:var(--lava);color:rgba(255,255,255,.6);padding:34px clamp(20px,6vw,90px);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer .marchio{color:var(--bianco);font-size:20px}
+
+[hidden]{display:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  .frase{height:auto}.frase .fissa{position:static;padding-block:120px}.frase .p{opacity:1}
+  .scorri{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="barra" id="barra">
+  <a class="marchio" href="#inizio" aria-label="Foro Vivo, torna all'inizio">Foro <span>Vivo</span></a>
+  <nav aria-label="Sezioni">
+    <a class="opz" href="#menu" data-it="Menù" data-en="Menu">Menù</a>
+    <a class="opz" href="#vini" data-it="Vini" data-en="Wine">Vini</a>
+    <a href="#visita" data-it="Dove siamo" data-en="Find us">Dove siamo</a>
+    <button class="lingua" id="lingua" type="button" aria-label="English version">EN</button>
+  </nav>
+</header>
+
+<main id="inizio">
+
+<!-- 1. La storia: dal Vesuvio alla tavola -->
+<section class="storia" id="apertura" aria-label="Foro Vivo, dal Vesuvio alla tavola">
+  <div class="scena">
+    <canvas id="tela" aria-hidden="true"></canvas>
+    <div class="velo"></div>
+
+    <div class="capitolo" data-da="0" data-a=".12">
+      <div class="num-cap" data-it="01 Pompei" data-en="01 Pompeii">01 Pompei</div>
+      <h1>Foro Vivo</h1>
+      <p class="riga" data-it="Ristorante a Pompei, a due passi dagli Scavi" data-en="Restaurant in Pompeii, a short walk from the ruins">Ristorante a Pompei, a due passi dagli Scavi</p>
+      <span class="riapertura" data-it="Riapriamo a marzo 2027" data-en="Reopening in March 2027">Riapriamo a marzo 2027</span>
+    </div>
+    <div class="capitolo" data-da=".15" data-a=".27">
+      <div class="num-cap" data-it="02 Fuoco" data-en="02 Fire">02 Fuoco</div>
+      <h2 data-it="Fuoco" data-en="Fire">Fuoco</h2>
+      <p class="riga" data-it="Siamo cresciuti all'ombra del vulcano." data-en="We grew up in the shadow of the volcano.">Siamo cresciuti all'ombra del vulcano.</p>
+    </div>
+    <div class="capitolo" data-da=".37" data-a=".50">
+      <div class="num-cap" data-it="03 Cuore" data-en="03 Heart">03 Cuore</div>
+      <h2 data-it="Cuore" data-en="Heart">Cuore</h2>
+      <p class="riga" data-it="Nel cuore della montagna." data-en="Into the heart of the mountain.">Nel cuore della montagna.</p>
+    </div>
+    <div class="capitolo" data-da=".60" data-a=".73">
+      <div class="num-cap" data-it="04 Margherita" data-en="04 Margherita">04 Margherita</div>
+      <h2>Margherita</h2>
+      <p class="riga" data-it="La lava diventa pizza." data-en="Lava becomes pizza.">La lava diventa pizza.</p>
+    </div>
+    <div class="capitolo" data-da=".82" data-a=".89">
+      <div class="num-cap" data-it="05 Forno" data-en="05 Oven">05 Forno</div>
+      <h2 data-it="Forno" data-en="Oven">Forno</h2>
+      <p class="riga" data-it="Cotta nel forno a legna." data-en="Baked in a wood-fired oven.">Cotta nel forno a legna.</p>
+    </div>
+    <div class="capitolo finale" data-da=".92" data-a="1.01">
+      <div class="num-cap" data-it="06 Tavola" data-en="06 Table">06 Tavola</div>
+      <h2 data-it="Il tuo tavolo è pronto" data-en="Your table is ready">Il tuo tavolo è pronto</h2>
+      <p class="riga" data-it="Un posto informale e tranquillo per sedersi durante o dopo la visita agli Scavi: pizze dal forno a legna, primi della tradizione, burger e una carta di vini tra Campania e resto d'Italia." data-en="A relaxed place to sit down during or after your visit to the ruins: wood-fired pizza, traditional pasta, burgers and a wine list from Campania and across Italy.">Un posto informale e tranquillo per sedersi durante o dopo la visita agli Scavi: pizze dal forno a legna, primi della tradizione, burger e una carta di vini tra Campania e resto d'Italia.</p>
+      <div class="azioni">
+        <a class="btn btn-oro" href="#menu" data-it="Guarda il menù" data-en="See the menu">Guarda il menù</a>
+        <a class="btn btn-vuoto" data-mappa target="_blank" rel="noopener" data-it="Indicazioni" data-en="Directions">Indicazioni</a>
+      </div>
+    </div>
+
+    <div class="indice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="scorri" id="scorri" aria-hidden="true"><span data-it="Scorri" data-en="Scroll">Scorri</span><i></i></div>
+  </div>
+</section>
+
+<!-- 2. Frase -->
+<section class="frase" id="frase" aria-label="Una pausa a tavola">
+  <div class="fissa"><p id="fraseTesto"></p></div>
+</section>
+
+<!-- 3. Numeri -->
+<section class="numeri" aria-label="Foro Vivo in numeri">
+  <div class="griglia">
+    <div class="num"><b><span data-conta="4.6" data-dec="1">0</span><sup>★</sup></b><span data-it="la media delle stelle su Google" data-en="average rating on Google">la media delle stelle su Google</span></div>
+    <div class="num"><b><span data-conta="464">0</span></b><span data-it="recensioni lasciate dai clienti" data-en="reviews from our guests">recensioni lasciate dai clienti</span></div>
+    <div class="num"><b><span data-conta="29">0</span></b><span data-it="piatti in carta, dalla pizza alla tagliata" data-en="dishes on the menu, from pizza to steak">piatti in carta, dalla pizza alla tagliata</span></div>
+    <div class="num"><b><span data-conta="27">0</span></b><span data-it="etichette di vino, molte anche al calice" data-en="wines on the list, many by the glass">etichette di vino, molte anche al calice</span></div>
+  </div>
+</section>
+
+<!-- 4. Menù -->
+<section class="menu" id="menu" aria-labelledby="menuTitolo">
+  <div class="fissa">
+    <div class="menu-testa">
+      <h2 id="menuTitolo" data-it="Il menù" data-en="The menu">Il menù</h2>
+      <p data-it="Scorri per sfogliarlo: una sezione per scheda." data-en="Scroll to browse it, one section per card.">Scorri per sfogliarlo: una sezione per scheda.</p>
+    </div>
+    <div class="binario" id="binario"></div>
+    <div class="contatore" aria-hidden="true"><span id="contaScheda">1 / 7</span><span class="linea"><i id="barraMenu"></i></span></div>
+  </div>
+</section>
+
+<!-- 5. Vini -->
+<section class="vini" id="vini" aria-labelledby="viniTitolo">
+  <div class="vini-testa">
+    <h2 id="viniTitolo" data-it="La carta dei vini" data-en="The wine list">La carta dei vini</h2>
+    <p data-it="Il Vesuvio nel bicchiere, con Lacryma Christi, Caprettone e Piedirosso, e accanto alcune grandi etichette italiane. Dove c'è scritto «anche al calice» lo serviamo anche a bicchiere." data-en="Vesuvius in a glass, with Lacryma Christi, Caprettone and Piedirosso, next to a few great Italian labels. Wines marked «by the glass» are also served by the glass.">Il Vesuvio nel bicchiere, con Lacryma Christi, Caprettone e Piedirosso, e accanto alcune grandi etichette italiane. Dove c'è scritto «anche al calice» lo serviamo anche a bicchiere.</p>
+  </div>
+  <div class="filtri" id="filtri" role="group" aria-label="Tipo di vino"></div>
+  <div class="carta" id="carta"></div>
+</section>
+
+<!-- 6. Bar -->
+<section class="bar" id="bar" aria-labelledby="barTitolo">
+  <div class="dentro">
+    <div>
+      <h2 id="barTitolo" data-it="Al bancone" data-en="At the bar">Al bancone</h2>
+      <p class="intro" data-it="Per una pausa veloce tra un sito e l'altro, o per l'aperitivo prima di cena." data-en="For a quick break between sights, or a drink before dinner.">Per una pausa veloce tra un sito e l'altro, o per l'aperitivo prima di cena.</p>
+    </div>
+    <dl id="barLista"></dl>
+  </div>
+</section>
+
+<!-- 7. Visita -->
+<section class="visita" id="visita" aria-labelledby="visitaTitolo">
+  <svg class="vesuvio-fondo" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300 L0 250 C 200 230 330 160 470 100 C 560 62 610 55 660 70 C 700 50 740 25 790 8 C 830 -4 870 -4 905 3 L 960 6 C 1000 0 1030 6 1060 22 C 1150 80 1300 190 1600 240 L1600 300 Z" fill="#14110d"/><path d="M790 8 C 830 -4 870 -4 905 3 L 960 6 C 1000 0 1030 6 1060 22" fill="none" stroke="#fff3d6" stroke-opacity=".5" stroke-width="2"/></svg>
+  <svg class="colonna-fondo" viewBox="0 0 200 900" aria-hidden="true"><g fill="#14110d">
+    <rect x="20" y="0" width="160" height="34"/><rect x="34" y="34" width="132" height="22"/>
+    <rect x="46" y="56" width="108" height="790"/><rect x="30" y="846" width="140" height="54"/></g>
+    <g stroke="#c9a24a" stroke-width="3" opacity=".7"><line x1="64" y1="70" x2="64" y2="836"/><line x1="82" y1="70" x2="82" y2="836"/><line x1="100" y1="70" x2="100" y2="836"/><line x1="118" y1="70" x2="118" y2="836"/><line x1="136" y1="70" x2="136" y2="836"/></g>
+  </svg>
+  <div class="dentro">
+    <h2 id="visitaTitolo" data-it="Ti aspettiamo a Pompei" data-en="See you in Pompeii">Ti aspettiamo a Pompei</h2>
+    <p class="lead" data-it="Siamo a pochi passi dagli Scavi. Chiamaci o scrivici su WhatsApp per un tavolo, soprattutto se siete in gruppo." data-en="We're a few steps from the archaeological park. Call us or message us on WhatsApp to book a table, especially for groups.">Siamo a pochi passi dagli Scavi. Chiamaci o scrivici su WhatsApp per un tavolo, soprattutto se siete in gruppo.</p>
+    <div class="azioni">
+      <a class="btn btn-nero" id="btnChiama" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        <span data-it="Chiama" data-en="Call">Chiama</span></a>
+      <a class="btn btn-nero" id="btnWhatsapp" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+        <span>WhatsApp</span></a>
+      <a class="btn btn-bordo" data-mappa target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span data-it="Indicazioni" data-en="Directions">Indicazioni</span></a>
+    </div>
+    <div class="info">
+      <div><h3 data-it="Indirizzo" data-en="Address">Indirizzo</h3><p id="infoIndirizzo">Pompei (NA)</p></div>
+      <div><h3 data-it="Orari" data-en="Opening hours">Orari</h3><p id="infoOrari" data-it="Riapriamo a marzo 2027" data-en="Reopening in March 2027">Riapriamo a marzo 2027</p></div>
+      <div><h3 data-it="Forno" data-en="Oven">Forno</h3><p data-it="A legna, per tutte le pizze" data-en="Wood-fired, for every pizza">A legna, per tutte le pizze</p></div>
+      <div><h3 data-it="Su Google" data-en="On Google">Su Google</h3><p data-it="4,6 stelle su 464 recensioni" data-en="4.6 stars from 464 reviews">4,6 stelle su 464 recensioni</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span class="marchio">Foro <span style="color:var(--oro)">Vivo</span></span>
+  <span data-it="Ristorante a Pompei" data-en="Restaurant in Pompeii">Ristorante a Pompei</span>
+</footer>
+
+<script>
+/* ═══ DATI DA COMPLETARE ═══════════════════════════════
+   Basta scrivere tra le virgolette: i pulsanti compaiono da soli.
+   telefono e whatsapp con il prefisso, es. "+39 081 1234567". */
+const CONTATTI = {
+  telefono:  "",
+  whatsapp:  "",
+  indirizzo: "",          // es. "Via ..., Pompei (NA)"
+  orari:     "",          // es. "Tutti i giorni 12–23"
+  mappa:     "https://www.google.com/maps/search/?api=1&query=Foro+Vivo+Pompei"
+};
+
+/* ═══ MENÙ (dal gestionale) ═══════════════════════════ */
+const MENU = [
+  {it:"Antipasti e insalate", en:"Starters and salads", stile:"s-bianco", piatti:[
+    ["Caprese","Fior di latte, pomodoro, basilico, olio extravergine","Fior di latte mozzarella, tomato, basil, extra virgin olive oil"],
+    ["Parmigiana di melanzane","Melanzane fritte, pomodoro, fior di latte, parmigiano, basilico","Fried aubergine, tomato, fior di latte, parmesan, basil"],
+    ["Insalatona","Misticanza, tonno, datterini rossi e gialli, olive, burrata, frutta di stagione, crostini","Mixed leaves, tuna, red and yellow cherry tomatoes, olives, burrata, seasonal fruit, croutons"],
+    ["Tagliere di salumi e formaggi","Salumi e formaggi misti con confettura e miele","Cured meats and cheeses with jam and honey"]
+  ]},
+  {it:"Primi piatti", en:"Pasta", stile:"s-nero", piatti:[
+    ["Paccheri con ragù alla genovese","Il ragù napoletano di manzo e cipolle, pecorino, basilico","Neapolitan slow-cooked beef and onion ragù, pecorino, basil"],
+    ["Spaghetti alla carbonara","Spaghetti alla chitarra, uovo, guanciale di Norcia, pecorino, pepe","Spaghetti alla chitarra, egg, Norcia guanciale, pecorino, black pepper"],
+    ["Lasagne alla bolognese","Sfoglia all'uovo, ragù, besciamella, fior di latte, parmigiano","Egg pasta, meat ragù, béchamel, fior di latte, parmesan"],
+    ["Ravioli alla parmigiana","Ravioli di melanzane e scamorza, pomodoro, melanzane, parmigiano","Aubergine and scamorza ravioli, tomato, aubergine, parmesan"]
+  ]},
+  {it:"Pizze", en:"Pizza", stile:"s-oro", compatta:true, piatti:[
+    ["Regina Margherita","Pomodoro, fior di latte, parmigiano, basilico, olio extravergine","Tomato, fior di latte, parmesan, basil, extra virgin olive oil"],
+    ["Marinara","Pomodoro, aglio, origano, olio extravergine","Tomato, garlic, oregano, extra virgin olive oil"],
+    ["Diavoletta","Pomodoro, fior di latte, ventricina semi piccante, peperoncino in fili","Tomato, fior di latte, mildly spicy ventricina, chilli threads"],
+    ["Capricciosa 2.0","Fior di latte, datterino, cotto arrosto, carciofi, funghi, olive nere","Fior di latte, datterino tomato, roast ham, artichokes, mushrooms, black olives"],
+    ["Prosciutto superior","Fior di latte, datterino, prosciutto cotto arrosto, parmigiano, basilico","Fior di latte, datterino tomato, roast ham, parmesan, basil"],
+    ["Quattro formaggi + 1","Fior di latte, provola, blu di bufala, ricotta, parmigiano, taralli, timo","Fior di latte, smoked provola, buffalo blue, ricotta, parmesan, taralli, thyme"],
+    ["Pistacchio & Love","Fior di latte, mortadella, stracciata, crema e granella di pistacchio","Fior di latte, mortadella, stracciata, pistachio cream and crumble"],
+    ["Batocchio","Pomodoro, provola affumicata, cicoli, ricotta, parmigiano, pepe nero","Tomato, smoked provola, cicoli pork crackling, ricotta, parmesan, black pepper"],
+    ["Orto Evergreen","Fior di latte, melanzane, zucchine, peperone crusco, olive nere","Fior di latte, aubergine, courgette, crusco pepper, black olives"],
+    ["Tricolore","Rucola, crudo, datterini rossi e gialli, scaglie di parmigiano","Rocket, prosciutto crudo, red and yellow cherry tomatoes, parmesan shavings"]
+  ]},
+  {it:"Panini e burger", en:"Burgers and sandwiches", stile:"s-nero", piatti:[
+    ["The Scottona Heritage","Burger di Scottona, scamorza, pancetta, cipolle, misticanza, maionese","Scottona beef burger, scamorza, pancetta, onions, leaves, mayonnaise"],
+    ["American Smash","Smash burger di manzo, cheddar, bacon, cetrioli, salsa smash, potato bun","Smashed beef burger, cheddar, bacon, pickles, smash sauce, potato bun"],
+    ["Radici","Manzo alla genovese, cipolle, scamorza, maionese, nel panino rosetta","Genovese-style beef, onions, scamorza, mayonnaise in a rosetta roll"],
+    ["Sottobosco","Burger di legumi e verdure, melanzane, funghi, pomodoro, bun alla curcuma","Legume and vegetable burger, aubergine, mushrooms, tomato, turmeric bun"]
+  ]},
+  {it:"Carni e contorni", en:"Meat and sides", stile:"s-bianco", piatti:[
+    ["Tagliata di manzo","Entrecôte di Red Polish","Red Polish entrecôte steak"],
+    ["Zucchine alla scapece","Zucchine fritte con aceto e menta","Fried courgettes with vinegar and mint"],
+    ["Patatine fritte rustiche","",""],
+    ["Misticanza","Insalate miste, datterini rossi e gialli, olive verdi","Mixed leaves, red and yellow cherry tomatoes, green olives"]
+  ]},
+  {it:"Il laboratorio dei piccoli", en:"For little ones", stile:"s-oro", piatti:[
+    ["Lava Gnam","Fusilloni al pomodoro","Fusilloni pasta with tomato sauce"],
+    ["I Super-Crock","Crocchette di pollo con patatine","Chicken nuggets with fries"],
+    ["Captain's Fish & Chips","Crocchette di baccalà con patatine","Salt cod bites with fries"]
+  ]}
+];
+const INTRO_MENU = {it:"Dalla Margherita alla tagliata, passando per la genovese.", en:"From Margherita to steak, by way of Neapolitan genovese."};
+
+/* ═══ VINI (dal gestionale) ══════════════════════════ */
+const VINI = [
+  ["bollicine","Caprettone Spumante DòRé, Sorrentino","Campania",true],
+  ["bollicine","Prosecco Montelliana DOC Brut","Veneto",true],
+  ["bollicine","Franciacorta Vezzoli Brut","Lombardia"],
+  ["bollicine","Franciacorta Vezzoli Rosé","Lombardia"],
+  ["bollicine","Champagne Moët Brut Impérial","Francia"],
+  ["bianchi","Lacryma Christi bianco «5 Viti», Sorrentino","Campania",true],
+  ["bianchi","Falanghina «Macerina 91», Sorrentino","Campania",true],
+  ["bianchi","Caprettone Vesuvio DOC «Benita 31»","Campania"],
+  ["bianchi","Fiano, Russo","Campania"],
+  ["bianchi","Greco di Tufo, Russo","Campania"],
+  ["bianchi","Grillo «Selene», Baglio Diar","Sicilia"],
+  ["bianchi","Pecorino «Olidia», Capecci","Marche"],
+  ["bianchi","Pinot Grigio, Villa Vasi","Friuli-Venezia Giulia"],
+  ["bianchi","Ribolla Gialla, Villa Vasi","Friuli-Venezia Giulia"],
+  ["bianchi","Chardonnay, Kaltern","Trentino-Alto Adige"],
+  ["bianchi","Gewürztraminer, Kaltern","Trentino-Alto Adige"],
+  ["rosati","Lacryma Christi rosato «5 Viti», Sorrentino","Campania",true],
+  ["rosati","Scalabrone, Bolgheri","Toscana"],
+  ["rossi","Lacryma Christi rosso «5 Viti», Sorrentino","Campania",true],
+  ["rossi","Piedirosso «7 Moggi», Sorrentino","Campania"],
+  ["rossi","Aglianico «Macrì», Russo","Campania",true],
+  ["rossi","Taurasi «Spalatrone», Russo","Campania"],
+  ["rossi","Primitivo del Salento, Don Cataldo","Puglia",true],
+  ["rossi","Nero d'Avola «Nedda», Baglio Diar","Sicilia"],
+  ["rossi","Langhe Nebbiolo DOC «Pasqualin», Pellissero","Piemonte"],
+  ["rossi","Chianti Classico «Peppoli», Antinori","Toscana"],
+  ["rossi","Tignanello, Antinori","Toscana · anche in formato grande"]
+];
+const TIPI = {tutti:["Tutti","All"],bollicine:["Bollicine","Sparkling"],bianchi:["Bianchi","White"],rosati:["Rosati","Rosé"],rossi:["Rossi","Red"]};
+
+const BAR = [
+  ["Caffetteria","Coffee","Espresso, macchiato, cappuccino, caffè latte, americano, ginseng, tè caldo. Cornetti e pain au chocolat.","Espresso, macchiato, cappuccino, caffè latte, americano, ginseng, hot tea. Croissants and pain au chocolat."],
+  ["Spina","On tap","Peroni Gran Riserva bionda, bianca e rossa, piccola o media. Anche panaché.","Peroni Gran Riserva lager, white and red, small or medium. Shandy too."],
+  ["Spritz","Spritz","Aperol, Campari, Limoncello, Hugo con Saint Germain, Martini Bianco. E il gin tonic.","Aperol, Campari, Limoncello, Hugo with Saint Germain, Martini Bianco. And gin & tonic."],
+  ["Dopo cena","After dinner","Limoncello, meloncello, nocino, amaro, grappa, rum e whisky. E il babà napoletano al rum.","Limoncello, meloncello, nocino, amaro, grappa, rum and whisky. And the Neapolitan rum babà."],
+  ["Bibite","Soft drinks","Le bibite Lurisia, i tè freddi, le classiche e l'acqua Santo Stefano.","Lurisia sodas, iced teas, the classics and Santo Stefano water."]
+];
+
+const FRASE = {
+  it:"Dopo duemila anni di storia, una pausa a tavola.",
+  en:"After two thousand years of history, a break at the table."
+};
+const FRASE_ORO = {it:["tavola."],en:["table."]};
+
+/* ═══ Lingua ═════════════════════════════════════════ */
+let lang = (navigator.language||"it").toLowerCase().startsWith("it") ? "it" : "en";
+try{ const s=localStorage.getItem("fv-lang"); if(s) lang=s; }catch(e){}
+
+function applicaLingua(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-it]").forEach(el=>{ el.textContent = el.dataset[lang]; });
+  const b=document.getElementById("lingua");
+  b.textContent = lang==="it" ? "EN" : "IT";
+  b.setAttribute("aria-label", lang==="it" ? "English version" : "Versione italiana");
+  if(CONTATTI.orari) document.getElementById("infoOrari").textContent = CONTATTI.orari;
+  disegnaMenu(); disegnaVini(); disegnaBar(); disegnaFrase();
+  misura(); aggiorna();
+}
+document.getElementById("lingua").addEventListener("click",()=>{
+  lang = lang==="it"?"en":"it";
+  try{localStorage.setItem("fv-lang",lang)}catch(e){}
+  applicaLingua();
+});
+
+/* ═══ Contatti ═══════════════════════════════════════ */
+(function(){
+  document.querySelectorAll("[data-mappa]").forEach(a=>a.href=CONTATTI.mappa);
+  const pulito = n => n.replace(/[^\d+]/g,"");
+  if(CONTATTI.telefono){ const a=document.getElementById("btnChiama"); a.href="tel:"+pulito(CONTATTI.telefono); a.hidden=false; }
+  if(CONTATTI.whatsapp){ const a=document.getElementById("btnWhatsapp"); a.href="https://wa.me/"+pulito(CONTATTI.whatsapp).replace("+",""); a.hidden=false; }
+  if(CONTATTI.indirizzo) document.getElementById("infoIndirizzo").textContent=CONTATTI.indirizzo;
+  if(CONTATTI.orari){ const p=document.getElementById("infoOrari"); p.removeAttribute("data-it"); p.removeAttribute("data-en"); }
+})();
+
+/* ═══ Disegno ════════════════════════════════════════ */
+const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function disegnaMenu(){
+  const b=document.getElementById("binario");
+  let h=`<article class="scheda s-nero"><h3>${lang==="it"?"Benvenuti":"Welcome"}</h3><p class="sotto" style="opacity:.8;margin-top:14px;font-size:17px;line-height:1.5">${esc(INTRO_MENU[lang])}</p>
+    <p class="sotto" style="margin-top:auto">${lang==="it"?"Allergie o intolleranze? Diccelo quando ordini.":"Allergies or intolerances? Let us know when you order."}</p></article>`;
+  MENU.forEach(s=>{
+    h+=`<article class="scheda ${s.stile}${s.compatta?" compatta":""}"><h3>${esc(s[lang])}</h3>
+      <p class="sotto">${s.piatti.length} ${lang==="it"?(s.piatti.length===1?"piatto":"piatti"):"dishes"}</p><ul>`+
+      s.piatti.map(p=>`<li><strong>${esc(p[0])}</strong>${p[lang==="it"?1:2]?`<small>${esc(p[lang==="it"?1:2])}</small>`:""}</li>`).join("")+`</ul></article>`;
+  });
+  b.innerHTML=h;
+}
+
+let tipoVino="tutti";
+function disegnaVini(){
+  const f=document.getElementById("filtri");
+  f.innerHTML=Object.keys(TIPI).map(k=>`<button type="button" data-tipo="${k}" aria-pressed="${k===tipoVino}">${TIPI[k][lang==="it"?0:1]}</button>`).join("");
+  f.querySelectorAll("button").forEach(bt=>bt.onclick=()=>{tipoVino=bt.dataset.tipo;disegnaVini();});
+  const c=document.getElementById("carta");
+  const lista=VINI.filter(v=>tipoVino==="tutti"||v[0]===tipoVino);
+  c.innerHTML=lista.map(v=>`<div class="vino"><strong>${esc(v[1])}</strong><em>${esc(v[2])}</em>${v[3]?`<span class="calice">${lang==="it"?"anche al calice":"by the glass"}</span>`:""}</div>`).join("");
+}
+
+function disegnaBar(){
+  document.getElementById("barLista").innerHTML=BAR.map(r=>`<dt>${esc(lang==="it"?r[0]:r[1])}</dt><dd>${esc(lang==="it"?r[2]:r[3])}</dd>`).join("");
+}
+
+let paroleFrase=[];
+function disegnaFrase(){
+  const p=document.getElementById("fraseTesto");
+  p.innerHTML=FRASE[lang].split(" ").map(w=>`<span class="p${FRASE_ORO[lang].includes(w)?" oro":""}">${esc(w)}</span>`).join(" ");
+  paroleFrase=[...p.querySelectorAll(".p")];
+}
+
+/* ═══ Movimento legato allo scorrimento ══════════════ */
+const ridotto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const fascia=(p,a,b)=>clamp((p-a)/(b-a));
+const morbido=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+
+let menuLarghezza=0, menuPinned=false;
+function misura(){
+  const menu=$("menu"), bin=$("binario");
+  menuPinned = !ridotto && innerWidth>700;
+  if(menuPinned){
+    menuLarghezza = Math.max(0, bin.scrollWidth - innerWidth);
+    menu.style.height = (innerHeight + menuLarghezza) + "px";
+  }else{ menu.style.height=""; bin.style.transform=""; }
+}
+
+function aggiorna(){
+  const y=scrollY;
+  $("barra").classList.toggle("piena", y > $("apertura").offsetHeight - innerHeight*0.6);
+
+  if(!ridotto){
+    // Frase
+    const fr=$("frase"), r=fr.getBoundingClientRect();
+    const fp=clamp(-r.top/(fr.offsetHeight-innerHeight));
+    const acc=Math.floor(fp*1.15*paroleFrase.length);
+    paroleFrase.forEach((w,i)=>w.classList.toggle("on",i<acc));
+  }
+  // Menù orizzontale
+  if(menuPinned){
+    const m=$("menu"), r=m.getBoundingClientRect();
+    const mp=clamp(-r.top/(m.offsetHeight-innerHeight||1));
+    $("binario").style.transform=`translateX(${-mp*menuLarghezza}px)`;
+    $("barraMenu").style.width=(mp*100)+"%";
+    if(!ridotto) $("binario").querySelectorAll(".scheda").forEach(c=>{const r=c.getBoundingClientRect(),d=cl(((r.left+r.width/2)-innerWidth/2)/innerWidth,-1,1);
+      c.style.transform=`rotateY(${(-d*22).toFixed(2)}deg) scale(${(1-Math.abs(d)*.08).toFixed(3)})`;});
+    const n=MENU.length+1;
+    $("contaScheda").textContent=`${Math.min(n,1+Math.round(mp*(n-1)))} / ${n}`;
+  }
+}
+// contatore anche quando si sfoglia col dito
+$("binario").addEventListener("scroll",e=>{
+  if(menuPinned) return;
+  const b=e.target, mp=b.scrollLeft/((b.scrollWidth-b.clientWidth)||1), n=MENU.length+1;
+  $("barraMenu").style.width=(mp*100)+"%";
+  $("contaScheda").textContent=`${Math.min(n,1+Math.round(mp*(n-1)))} / ${n}`;
+},{passive:true});
+
+let inCoda=false;
+addEventListener("scroll",()=>{ if(!inCoda){inCoda=true;requestAnimationFrame(()=>{aggiorna();inCoda=false;});} },{passive:true});
+addEventListener("resize",()=>{misura();aggiorna();});
+
+/* Numeri che salgono */
+function formatta(v,dec){ return dec ? v.toFixed(dec).replace(".", lang==="it"?",":".") : Math.round(v).toLocaleString(lang==="it"?"it-IT":"en-GB"); }
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting) return; io.unobserve(e.target);
+  const el=e.target, fine=parseFloat(el.dataset.conta), dec=+(el.dataset.dec||0);
+  if(ridotto){ el.textContent=formatta(fine,dec); return; }
+  const t0=performance.now(), dur=1600;
+  (function passo(t){ const k=clamp((t-t0)/dur); el.textContent=formatta(fine*(1-Math.pow(1-k,3)),dec); if(k<1) requestAnimationFrame(passo); })(t0);
+}),{threshold:.6});
+document.querySelectorAll("[data-conta]").forEach(el=>io.observe(el));
+
+applicaLingua();
+if(document.fonts) document.fonts.ready.then(()=>{misura();aggiorna();});
+</script>
+<script>
+/* ═══ LA STORIA: dal Vesuvio alla tavola ══════════════
+   Disegnata col codice. Quando avrai un video vero (o fatto con l'IA),
+   esporta i fotogrammi in una cartella e scrivi qui quanti sono:
+   il disegno lascia il posto alle immagini, i testi restano. */
+const STORIA_FOTOGRAMMI = { cartella: "storia/", prefisso: "f", numero: 0, estensione: ".webp" };
+
+(function(){
+const tela=document.getElementById("tela"), ctx=tela.getContext("2d");
+const sezione=document.getElementById("apertura");
+const capitoli=[...sezione.querySelectorAll(".capitolo")];
+const tacche=[...sezione.querySelectorAll(".indice i")];
+const fermo=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let W=0,H=0,dpr=1;
+function dimensiona(){
+  dpr=Math.min(2,devicePixelRatio||1);
+  W=tela.clientWidth; H=tela.clientHeight;
+  tela.width=Math.round(W*dpr); tela.height=Math.round(H*dpr);
+}
+
+/* utilità */
+let seme=11; const rnd=()=>(seme=(seme*16807)%2147483647)/2147483647;
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const fa=(p,a,b)=>cl((p-a)/(b-a));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const copertura=(p,a,b,c)=> p<a||p>c?0 : p<b? ease(fa(p,a,b)) : 1-ease(fa(p,b,c));
+
+/* mondo 1600×1000 adattato allo schermo, centrato su un punto */
+function vista(fx,fy,zoom,ancoraBasso=true){
+  const s=Math.max(W/1600,H/1000);
+  let ox=W/2-s*fx; ox=cl(ox,W-1600*s,0);
+  const oy=ancoraBasso? H-1000*s : (H-1000*s)/2;
+  // posizione a schermo del fuoco, che con lo zoom scivola verso il centro
+  const px=ox+s*fx, py=oy+s*fy;
+  return {s, z:zoom, px, py, fx, fy};
+}
+function applica(v,tx,ty){
+  const k=v.s*v.z;
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(tx-k*v.fx),dpr*(ty-k*v.fy));
+}
+
+/* sprite: sbuffo di fumo */
+function sprite(r,stops){
+  const c=document.createElement("canvas"); c.width=c.height=r*2;
+  const g=c.getContext("2d"), gr=g.createRadialGradient(r,r,0,r,r,r);
+  stops.forEach(s=>gr.addColorStop(s[0],s[1])); g.fillStyle=gr; g.fillRect(0,0,r*2,r*2); return c;
+}
+const FUMO=sprite(128,[[0,"rgba(122,110,100,.92)"],[.5,"rgba(84,76,70,.55)"],[1,"rgba(60,54,50,0)"]]);
+const CENERE=sprite(128,[[0,"rgba(70,63,58,.95)"],[.5,"rgba(56,50,46,.6)"],[1,"rgba(45,40,37,0)"]]);
+const FUMO_LUCE=sprite(128,[[0,"rgba(255,130,50,.85)"],[.45,"rgba(220,80,20,.3)"],[1,"rgba(200,60,10,0)"]]);
+const VAPORE=sprite(128,[[0,"rgba(255,255,255,.95)"],[.5,"rgba(240,238,235,.55)"],[1,"rgba(235,232,228,0)"]]);
+const BRACE=sprite(16,[[0,"rgba(255,230,160,1)"],[.35,"rgba(255,140,40,.8)"],[1,"rgba(255,90,0,0)"]]);
+
+/* ── dati precalcolati ── */
+const CRATERE={x:930,y:388};
+const VESUVIO=new Path2D("M-40 860 C 180 820 330 700 470 600 C 560 535 610 520 660 548 C 700 520 740 470 790 420 C 830 380 870 372 905 385 L 960 392 C 1000 380 1030 392 1060 430 C 1150 540 1300 700 1640 820 L 1640 1010 L -40 1010 Z");
+const COLATE=[
+  [[925,392],[900,450],[915,520],[870,600],[860,690],[800,780]],
+  [[945,395],[975,470],[960,540],[1010,620],[1030,720]],
+  [[960,398],[1010,450],[1060,520],[1110,600],[1180,690]],
+  [[905,392],[860,440],[820,500],[790,570],[720,640]]
+].map(pts=>{const p=new Path2D();p.moveTo(...pts[0]);for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];p.quadraticCurveTo(pts[i][0],pts[i][1],m[0],m[1]);}p.lineTo(...pts[pts.length-1]);return p;});
+const PENNACCHIO=Array.from({length:46},(_,i)=>({k:i/46,a:(rnd()-.5)*1.1,v:.6+rnd()*.7,r:.5+rnd()*.9,o:rnd()*6.28}));
+const STELLE=Array.from({length:110},()=>[rnd()*1600,rnd()*480,rnd()*1.3+.3,rnd()*.6+.15]);
+const LUCI=Array.from({length:160},()=>[rnd()*1600,875+rnd()*55,rnd()*1.6+.5,rnd()]);
+const COLONNE=[[180,170,30,0],[262,150,30,1],[344,170,30,0],[426,120,30,1],[1174,170,30,0],[1256,140,30,1],[1338,170,30,0],[1420,170,30,0],
+               [70,330,58,0],[250,250,58,1],[1350,300,58,1],[1530,330,58,0],[190,940,150,0],[1410,760,150,1]];
+const NUBE=Array.from({length:34},()=>({x:rnd(),y:rnd(),r:.25+rnd()*.35,o:rnd()*6.28}));
+const NUBE_V=Array.from({length:30},()=>({x:rnd(),y:rnd(),r:.25+rnd()*.35,o:rnd()*6.28}));
+// crepe della sfera di lava: rami a partire da qualche seme
+const CREPE=(()=>{const out=[];const M=7;
+  for(let m=0;m<M;m++){const a0=m/M*6.283+(rnd()-.5)*.5;let x=Math.cos(a0)*.06,y=Math.sin(a0)*.06;const pts=[[x,y]];
+    for(let i=0;i<16;i++){const ang=Math.atan2(y,x)+(rnd()-.5)*.9;x+=Math.cos(ang)*.075;y+=Math.sin(ang)*.075;if(x*x+y*y>.97)break;pts.push([x,y]);
+      if(i>2&&rnd()<.3){let b=ang+(rnd()<.5?1:-1)*(.7+rnd()*.5),bx=x,by=y;const br=[[bx,by]];for(let j=0;j<4;j++){b+=(rnd()-.5)*.6;bx+=Math.cos(b)*.07;by+=Math.sin(b)*.07;if(bx*bx+by*by>.97)break;br.push([bx,by]);}out.push(br);}}
+    out.push(pts);}
+  [.42,.74].forEach(r0=>{for(let m=0;m<M;m++){if(rnd()<.35)continue;const a0=m/M*6.283+rnd()*.3,a1=a0+6.283/M*(.7+rnd()*.3);const pts=[];for(let k=0;k<=6;k++){const a=a0+(a1-a0)*k/6,r=r0+(rnd()-.5)*.06;pts.push([Math.cos(a)*r,Math.sin(a)*r]);}out.push(pts);}});
+  return out;})();
+const PLACCHE=Array.from({length:70},()=>{const a=rnd()*6.28,r=Math.sqrt(rnd())*.92;return [Math.cos(a)*r,Math.sin(a)*r,.05+rnd()*.12,rnd()];});
+const ROCCIA=Array.from({length:700},()=>{const a=rnd()*6.28,r=.95+rnd()*.85;return [Math.cos(a)*r,Math.sin(a)*r*.92,rnd()*3+1,rnd()];});
+const FARINA=Array.from({length:900},()=>{const a=rnd()*6.28,r=1.05+Math.pow(rnd(),.7)*1.6;return [Math.cos(a)*r,Math.sin(a)*r,rnd()*1.8+.4,rnd()*.5+.15];});
+const FOGLIE=Array.from({length:12},()=>{const a=rnd()*6.28,r=1.15+rnd()*.9;return [Math.cos(a)*r,Math.sin(a)*r,rnd()*6.28,.7+rnd()*.5];});
+const TESSERE=(()=>{const out=[];for(let r=150;r<=380;r+=21){const n=Math.floor(Math.PI*r/21);for(let i=0;i<n;i++){const a=Math.PI+(i+.5)/n*Math.PI,q=rnd();out.push([Math.cos(a)*r,Math.sin(a)*r,a,q<.07?"#b8923e":q<.5?"#3b2f25":"#2a211a"]);}}return out;})();
+let braci=Array.from({length:80},()=>nuovaBrace(true));
+function nuovaBrace(ovunque){return {x:rnd(),y:ovunque?rnd():1.05,v:.04+rnd()*.09,d:(rnd()-.5)*.03,s:.6+rnd()*1.2,f:rnd()*6.28};}
+
+/* la pizza, disegnata una volta sola */
+const PIZZA=(()=>{const N=1000,c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d");const C=N/2;
+  const bordo=(r,var_,n)=>{g.beginPath();for(let i=0;i<=n;i++){const a=i/n*6.283,rr=r*(1+Math.sin(a*5+1)*var_*.5+Math.sin(a*13)*var_*.3+(rnd()-.5)*var_*.4);g.lineTo(C+Math.cos(a)*rr,C+Math.sin(a)*rr);}g.closePath();};
+  // cornicione
+  bordo(480,.03,90);let gr=g.createRadialGradient(C,C,330,C,C,485);gr.addColorStop(0,"#d99a4e");gr.addColorStop(.55,"#ecc184");gr.addColorStop(.85,"#d8a05c");gr.addColorStop(1,"#9a6330");g.fillStyle=gr;g.fill();
+  // maculatura del forno a legna
+  for(let i=0;i<140;i++){const a=rnd()*6.28,r=395+rnd()*80,s=4+rnd()*16;g.fillStyle=`rgba(${40+rnd()*30|0},${22+rnd()*15|0},12,${.45+rnd()*.45})`;g.beginPath();g.ellipse(C+Math.cos(a)*r,C+Math.sin(a)*r,s,s*(.5+rnd()*.5),a,0,6.28);g.fill();}
+  for(let i=0;i<60;i++){const a=rnd()*6.28,r=380+rnd()*90,s=10+rnd()*24;g.fillStyle=`rgba(255,226,170,${.12+rnd()*.15})`;g.beginPath();g.ellipse(C+Math.cos(a)*r,C+Math.sin(a)*r,s,s*.5,a+1.57,0,6.28);g.fill();}
+  // pomodoro
+  bordo(375,.05,70);gr=g.createRadialGradient(C-60,C-60,40,C,C,380);gr.addColorStop(0,"#d8432a");gr.addColorStop(.7,"#b9301d");gr.addColorStop(1,"#8f2414");g.fillStyle=gr;g.fill();
+  for(let i=0;i<260;i++){const a=rnd()*6.28,r=Math.sqrt(rnd())*360;g.fillStyle=rnd()<.5?"rgba(120,20,10,.25)":"rgba(240,110,60,.18)";g.beginPath();g.arc(C+Math.cos(a)*r,C+Math.sin(a)*r,2+rnd()*7,0,6.28);g.fill();}
+  // fior di latte
+  for(let i=0;i<10;i++){const a=i/10*6.28+rnd()*.4,r=i<2?rnd()*90:140+rnd()*150,x=C+Math.cos(a)*r,y=C+Math.sin(a)*r,R=58+rnd()*46;
+    g.beginPath();for(let j=0;j<=24;j++){const b=j/24*6.28,rr=R*(.75+rnd()*.4);g.lineTo(x+Math.cos(b)*rr,y+Math.sin(b)*rr);}g.closePath();
+    const mg=g.createRadialGradient(x-R*.3,y-R*.3,2,x,y,R*1.1);mg.addColorStop(0,"#fffdf6");mg.addColorStop(.7,"#f4ecdc");mg.addColorStop(1,"#e3cfa9");g.fillStyle=mg;g.fill();
+    if(rnd()<.5){g.fillStyle="rgba(150,80,30,.35)";g.beginPath();g.arc(x+R*.2,y+R*.1,R*.18,0,6.28);g.fill();}}
+  // basilico
+  for(let i=0;i<7;i++){const a=rnd()*6.28,r=60+rnd()*260,x=C+Math.cos(a)*r,y=C+Math.sin(a)*r,L=34+rnd()*18,rot=rnd()*6.28;
+    g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.moveTo(-L,0);g.quadraticCurveTo(0,-L*.75,L,0);g.quadraticCurveTo(0,L*.75,-L,0);
+    const lg=g.createLinearGradient(0,-L*.6,0,L*.6);lg.addColorStop(0,"#5aa547");lg.addColorStop(1,"#24661f");g.fillStyle=lg;g.fill();
+    g.strokeStyle="rgba(200,240,170,.5)";g.lineWidth=2;g.beginPath();g.moveTo(-L*.8,0);g.lineTo(L*.85,0);g.stroke();g.restore();}
+  // filo d'olio
+  for(let i=0;i<30;i++){const a=rnd()*6.28,r=rnd()*340;g.fillStyle="rgba(255,210,120,.35)";g.beginPath();g.ellipse(C+Math.cos(a)*r,C+Math.sin(a)*r,3+rnd()*6,2,a,0,6.28);g.fill();}
+  return c;})();
+
+/* ── scene ── */
+function colonna(x,base,alt,lar,rotta){
+  const top=base-alt;
+  const gr=ctx.createLinearGradient(x-lar/2,0,x+lar/2,0);
+  gr.addColorStop(0,"#0b0908");gr.addColorStop(.6,"#1b1611");gr.addColorStop(.86,"#7a5a26");gr.addColorStop(1,"#141009");
+  ctx.fillStyle="#0e0c09";ctx.fillRect(x-lar*.62,base-lar*.28,lar*1.24,lar*.28);
+  ctx.fillStyle=gr;
+  if(rotta){ctx.beginPath();ctx.moveTo(x-lar/2,base-lar*.28);ctx.lineTo(x-lar/2,top+lar*.25);ctx.lineTo(x-lar*.1,top);ctx.lineTo(x+lar*.18,top+lar*.32);ctx.lineTo(x+lar/2,top+lar*.1);ctx.lineTo(x+lar/2,base-lar*.28);ctx.fill();}
+  else{ctx.fillRect(x-lar/2,top+lar*.5,lar,alt-lar*.78);ctx.fillStyle="#0e0c09";ctx.fillRect(x-lar*.6,top+lar*.3,lar*1.2,lar*.2);ctx.fillRect(x-lar*.74,top,lar*1.48,lar*.3);}
+}
+
+function scenaVulcano(p,tempo){
+  const t=fa(p,.04,.34), z=fermo?1:1+ease(Math.pow(t,1.3))*4.2;
+  // cielo
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const accensione=fa(p,0,.2);
+  let g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#0b0a10");g.addColorStop(.5,"#231a1d");g.addColorStop(.8,lerp(0,1,accensione)>.5?"#6d3a1c":"#4b3020");g.addColorStop(1,"#a86a2c");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const v=vista(CRATERE.x,CRATERE.y,z);
+  const tx=lerp(v.px,W/2,ease(t)), ty=lerp(v.py,H*.42,ease(t));
+  applica(v,tx,ty);
+  ctx.fillStyle="#fff";STELLE.forEach(s=>{ctx.globalAlpha=s[3]*(1-t);ctx.beginPath();ctx.arc(s[0],s[1],s[2],0,6.28);ctx.fill();});ctx.globalAlpha=1;
+  // bagliore dietro il monte
+  const bg=ctx.createRadialGradient(CRATERE.x,CRATERE.y,10,CRATERE.x,CRATERE.y,700);
+  bg.addColorStop(0,`rgba(255,120,40,${.25+accensione*.35})`);bg.addColorStop(1,"rgba(255,120,40,0)");ctx.fillStyle=bg;ctx.fillRect(-400,-400,2400,1800);
+  // pennacchio
+  const crescita=.55+accensione*.6+t*.5;
+  PENNACCHIO.forEach(f=>{
+    const k=(f.k+tempo*.012*f.v)%1, h=k*620*crescita, x=CRATERE.x+Math.sin(f.o+k*3)*40*k+f.a*h*.55, y=CRATERE.y-h, r=(30+k*170)*f.r*(.6+crescita*.5);
+    ctx.globalAlpha=(1-k)*.9*cl(crescita);ctx.drawImage(FUMO,x-r,y-r,r*2,r*2);
+    if(k<.45){ctx.globalCompositeOperation="lighter";ctx.globalAlpha=(.45-k)*1.8*(.3+accensione*.7);ctx.drawImage(FUMO_LUCE,x-r,y-r,r*2,r*2);ctx.globalCompositeOperation="source-over";}
+  });ctx.globalAlpha=1;
+  // monte
+  g=ctx.createLinearGradient(0,380,0,1000);g.addColorStop(0,"#3b3029");g.addColorStop(1,"#120f0c");ctx.fillStyle=g;ctx.fill(VESUVIO);
+  // colate
+  const scorre=cl(accensione*.5+t*1.2);
+  ctx.lineCap="round";ctx.setLineDash([900*scorre,2000]);
+  COLATE.forEach((c,i)=>{ctx.strokeStyle="rgba(255,90,20,.28)";ctx.lineWidth=16;ctx.stroke(c);ctx.strokeStyle="#ff7a1f";ctx.lineWidth=5;ctx.stroke(c);ctx.strokeStyle="#ffd27a";ctx.lineWidth=1.6;ctx.stroke(c);});
+  ctx.setLineDash([]);
+  // cratere
+  const cg=ctx.createRadialGradient(CRATERE.x,CRATERE.y+8,2,CRATERE.x,CRATERE.y+8,90);
+  cg.addColorStop(0,"rgba(255,230,150,.95)");cg.addColorStop(.3,"rgba(255,120,30,.75)");cg.addColorStop(1,"rgba(255,80,0,0)");
+  ctx.globalCompositeOperation="lighter";ctx.globalAlpha=.4+accensione*.6+Math.sin(tempo*3)*.05;ctx.fillStyle=cg;ctx.fillRect(CRATERE.x-100,CRATERE.y-90,200,180);
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+  // città
+  LUCI.forEach(l=>{ctx.fillStyle=l[3]>.8?"#fff3d6":"#e6c97e";ctx.globalAlpha=.4+l[3]*.5;ctx.fillRect(l[0],l[1],l[2],l[2]);});ctx.globalAlpha=1;
+  ctx.fillStyle="#0b0908";ctx.fillRect(-40,930,1700,100);
+  // il Foro
+  const vis=Math.min(1600,1000*W/H), sx=CRATERE.x-vis/2>0?Math.min(CRATERE.x-vis/2,1600-vis):0;
+  const k=Math.max(.5,Math.sqrt(vis/1600));
+  COLONNE.forEach(c=>{const x=sx+c[0]/1600*vis;const base=c[2]>100?1010:c[2]>40?936:912;colonna(x,base,c[1],c[2]*k,c[3]);});
+}
+
+function scenaCuore(p,tempo,R){
+  const u=fa(p,.30,.60);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  let g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);
+  g.addColorStop(0,"#2a1f18");g.addColorStop(.5,"#16110d");g.addColorStop(1,"#070505");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const z=fermo?1:1+u*.25, r=R*z;
+  ctx.translate(W/2,H/2);
+  // pareti del cratere
+  ROCCIA.forEach(q=>{ctx.fillStyle=q[3]>.6?"#3a2f27":q[3]>.3?"#241c16":"#0d0a08";ctx.globalAlpha=.85;ctx.fillRect(q[0]*r*1.15,q[1]*r*1.15,q[2]*z*1.6,q[2]*z*1.6);});
+  ctx.globalAlpha=1;
+  // sfera
+  const sg=ctx.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);sg.addColorStop(0,"#4a3329");sg.addColorStop(.7,"#24160f");sg.addColorStop(1,"#120a06");
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,r,0,6.28);ctx.fill();
+  PLACCHE.forEach(q=>{ctx.fillStyle=q[3]>.5?"rgba(90,64,50,.35)":"rgba(0,0,0,.35)";ctx.beginPath();ctx.arc(q[0]*r,q[1]*r,q[2]*r,0,6.28);ctx.fill();});
+  const pulsa=.75+Math.sin(tempo*2.4)*.12+u*.25;
+  ctx.globalCompositeOperation="lighter";ctx.lineCap="round";ctx.lineJoin="round";
+  [[`rgba(255,90,20,${.22*pulsa})`,14],[`rgba(255,120,30,${.75*pulsa})`,5],[`rgba(255,220,140,${.9*pulsa})`,1.6]].forEach(([col,lw])=>{
+    ctx.strokeStyle=col;ctx.lineWidth=lw*z*(R/260);
+    CREPE.forEach(c=>{ctx.beginPath();c.forEach((q,i)=>i?ctx.lineTo(q[0]*r,q[1]*r):ctx.moveTo(q[0]*r,q[1]*r));ctx.stroke();});
+  });
+  const ig=ctx.createRadialGradient(0,0,0,0,0,r*1.25);ig.addColorStop(0,`rgba(255,140,40,${.28*pulsa})`);ig.addColorStop(1,"rgba(255,80,0,0)");
+  ctx.fillStyle=ig;ctx.fillRect(-r*1.3,-r*1.3,r*2.6,r*2.6);
+  ctx.globalCompositeOperation="source-over";
+}
+
+function scenaPizza(p,tempo,R){
+  const v=fa(p,.56,.80);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle="#121010";ctx.fillRect(0,0,W,H);
+  const r=R*(fermo?1:1+v*.08);
+  ctx.translate(W/2,H/2);
+  // la roccia sfuma, compare la farina
+  const roc=1-fa(v,0,.35);
+  if(roc>0){ROCCIA.forEach(q=>{ctx.fillStyle=q[3]>.6?"#3a2f27":"#1d1712";ctx.globalAlpha=.85*roc;ctx.fillRect(q[0]*r*1.15,q[1]*r*1.15,q[2]*1.6,q[2]*1.6);});}
+  const far=fa(v,.1,.5);
+  ctx.fillStyle="#fff";FARINA.forEach(f=>{ctx.globalAlpha=f[3]*far;ctx.beginPath();ctx.arc(f[0]*r,f[1]*r,f[2],0,6.28);ctx.fill();});
+  FOGLIE.forEach(f=>{ctx.save();ctx.globalAlpha=far;ctx.translate(f[0]*r,f[1]*r);ctx.rotate(f[2]);const L=r*.07*f[3];ctx.beginPath();ctx.moveTo(-L,0);ctx.quadraticCurveTo(0,-L*.8,L,0);ctx.quadraticCurveTo(0,L*.8,-L,0);ctx.fillStyle="#3f8a33";ctx.fill();ctx.restore();});
+  ctx.globalAlpha=1;
+  ctx.rotate(fermo?0:v*.35+.2);
+  ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=40;ctx.drawImage(PIZZA,-r,-r,r*2,r*2);ctx.shadowBlur=0;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function scenaForno(p,tempo,R){
+  const w=fa(p,.78,1), z=fermo?1:1.18-ease(fa(w,0,.6))*.18;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle="#120d0a";ctx.fillRect(0,0,W,H);
+  const portrait=W/H<1;
+  const v=vista(portrait?1130:820,600,z,false);
+  applica(v,v.px,v.py);
+  // finestra sul golfo, col Vesuvio
+  if(!portrait||true){
+    const fx=90,fy=150,fw=560,fh=520;
+    let g=ctx.createLinearGradient(0,fy,0,fy+fh);g.addColorStop(0,"#121a33");g.addColorStop(.6,"#2a2a44");g.addColorStop(.75,"#5a3a3a");g.addColorStop(1,"#0d1020");
+    ctx.fillStyle=g;ctx.fillRect(fx,fy,fw,fh);
+    ctx.save();ctx.beginPath();ctx.rect(fx,fy,fw,fh);ctx.clip();
+    ctx.translate(fx,fy+fh*.12);ctx.scale(fw/1600,fh/1000*.75);ctx.fillStyle="#0f1220";ctx.fill(VESUVIO);
+    ctx.setTransform(1,0,0,1,0,0);applica(v,v.px,v.py);
+    const bx=fx+(CRATERE.x/1600)*fw, by=fy+fh*.12+CRATERE.y/1000*fh*.75;
+    const cg=ctx.createRadialGradient(bx,by,0,bx,by,30);cg.addColorStop(0,"rgba(255,140,50,.9)");cg.addColorStop(1,"rgba(255,90,20,0)");ctx.fillStyle=cg;ctx.fillRect(bx-30,by-30,60,60);
+    for(let i=0;i<90;i++){const lx=fx+((i*97)%fw),ly=fy+fh*.79+((i*37)%30);ctx.fillStyle=i%5?"#e6c97e":"#fff";ctx.globalAlpha=.5+((i*13)%10)/20;ctx.fillRect(lx,ly,2,2);}
+    ctx.globalAlpha=1;ctx.restore();
+    ctx.strokeStyle="#2a1f17";ctx.lineWidth=22;ctx.strokeRect(fx,fy,fw,fh);ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(fx+fw/2,fy);ctx.lineTo(fx+fw/2,fy+fh);ctx.stroke();
+  }
+  // il forno a legna
+  const ox=1130, base=780, R1=400;
+  ctx.beginPath();ctx.arc(ox,base,R1,Math.PI,0);ctx.lineTo(ox+R1,base);ctx.closePath();
+  let g=ctx.createRadialGradient(ox,base-120,40,ox,base,R1);g.addColorStop(0,"#5a3a20");g.addColorStop(.6,"#2b1d13");g.addColorStop(1,"#150e09");ctx.fillStyle=g;ctx.fill();
+  TESSERE.forEach(q=>{ctx.save();ctx.translate(ox+q[0],base+q[1]);ctx.rotate(q[2]);ctx.fillStyle=q[3];ctx.globalAlpha=.9;ctx.fillRect(-8,-8,16,16);ctx.restore();});
+  ctx.globalAlpha=1;
+  // bocca e fiamme
+  const mw=220,mh=200;
+  ctx.save();ctx.beginPath();ctx.moveTo(ox-mw,base);ctx.lineTo(ox-mw,base-mh*.45);ctx.quadraticCurveTo(ox-mw,base-mh,ox,base-mh);ctx.quadraticCurveTo(ox+mw,base-mh,ox+mw,base-mh*.45);ctx.lineTo(ox+mw,base);ctx.closePath();
+  ctx.fillStyle="#1a0d06";ctx.fill();ctx.clip();
+  ctx.globalCompositeOperation="lighter";
+  for(let i=0;i<11;i++){const fx=ox-mw*.85+i*mw*.17,hh=mh*(.5+.38*Math.sin(tempo*(2.6+i*.55)+i*1.7)+.1*Math.sin(tempo*7+i)),ww=70+((i*29)%40),sw=Math.sin(tempo*3.3+i*2)*18;
+    [[1,"rgba(255,120,30,.55)","rgba(190,40,0,0)"],[.55,"rgba(255,235,170,.9)","rgba(255,150,40,0)"]].forEach(([k,c0,c1])=>{const h2=hh*k,w2=ww*k;
+      const fg=ctx.createLinearGradient(0,base,0,base-h2);fg.addColorStop(0,c0);fg.addColorStop(1,c1);ctx.fillStyle=fg;
+      ctx.beginPath();ctx.moveTo(fx-w2/2,base);ctx.bezierCurveTo(fx-w2*.6,base-h2*.4,fx-w2*.1+sw*.5,base-h2*.7,fx+sw,base-h2);ctx.bezierCurveTo(fx+w2*.2+sw*.5,base-h2*.65,fx+w2*.6,base-h2*.35,fx+w2/2,base);ctx.fill();});}
+  ctx.globalCompositeOperation="source-over";
+  ctx.fillStyle="#2a160b";[[-120,-30,150],[-20,-40,170],[70,-25,140]].forEach(l=>{ctx.save();ctx.translate(ox+l[0],base+l[1]);ctx.rotate(-.08);ctx.fillRect(-l[2]/2,-14,l[2],28);ctx.restore();});
+  ctx.restore();
+  const gl=ctx.createRadialGradient(ox,base-60,20,ox,base-60,520);gl.addColorStop(0,"rgba(255,140,50,.35)");gl.addColorStop(1,"rgba(255,120,40,0)");
+  ctx.globalCompositeOperation="lighter";ctx.fillStyle=gl;ctx.fillRect(ox-560,base-600,1120,1000);ctx.globalCompositeOperation="source-over";
+  // il bancone/tavolo
+  g=ctx.createLinearGradient(0,780,0,1000);g.addColorStop(0,"#4a2f1a");g.addColorStop(1,"#1a100a");ctx.fillStyle=g;ctx.fillRect(-200,780,2000,300);
+  ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(-200,800+i*26);ctx.bezierCurveTo(400,795+i*26,1000,808+i*26,1800,800+i*26);ctx.stroke();}
+  // pizza sul tavolo
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const a=ease(fa(w,0,.4));
+  const cx=lerp(W/2,portrait?W*.5:W*.5,a), cy=lerp(H/2,H*.98,a), rr=lerp(R,Math.min(W*.42,R*1.25),a), sq=lerp(1,.42,a);
+  ctx.save();ctx.translate(cx,cy);ctx.scale(1,sq);ctx.rotate(fermo?0:.55+w*.2);
+  ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=30;ctx.drawImage(PIZZA,-rr,-rr,rr*2,rr*2);ctx.restore();
+  // un po' di vapore dalla pizza
+  if(!fermo){for(let i=0;i<5;i++){const k=(tempo*.12+i/5)%1;ctx.globalAlpha=(1-k)*.25;const s=60+k*140;ctx.drawImage(VAPORE,cx-80+i*40+Math.sin(tempo+i)*20-s/2,cy-rr*sq-k*260-s/2,s,s);}ctx.globalAlpha=1;}
+}
+
+function nube(sprite,elenco,a,tempo,tinta,fondo){
+  if(a<=0) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle=tinta;ctx.globalAlpha=a*fondo;ctx.fillRect(0,0,W,H);
+  const M=Math.max(W,H);
+  elenco.forEach(n=>{const r=M*n.r*(.6+a*.7),x=n.x*W+Math.sin(tempo*.2+n.o)*30,y=n.y*H+Math.cos(tempo*.17+n.o)*20;ctx.globalAlpha=a;ctx.drawImage(sprite,x-r,y-r,r*2,r*2);});
+  ctx.globalAlpha=1;
+}
+
+function disegnaBraci(intensita,dt,tempo){
+  if(fermo||intensita<=0) return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation="lighter";
+  braci.forEach((b,i)=>{b.y-=b.v*dt;b.x+=Math.sin(tempo*1.3+b.f)*b.d*dt;if(b.y<-.05)braci[i]=nuovaBrace(false);
+    if(i/braci.length>intensita) return;const s=b.s*6;ctx.globalAlpha=.55+Math.sin(tempo*5+b.f)*.3;ctx.drawImage(BRACE,b.x*W-s/2,b.y*H-s/2,s,s);});
+  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+}
+
+/* fotogrammi veri, se ci sono */
+const foto=[];let fotoPronte=0;
+if(STORIA_FOTOGRAMMI.numero>0){
+  for(let i=1;i<=STORIA_FOTOGRAMMI.numero;i++){const im=new Image();im.decoding="async";im.onload=()=>fotoPronte++;
+    im.src=STORIA_FOTOGRAMMI.cartella+STORIA_FOTOGRAMMI.prefisso+String(i).padStart(4,"0")+STORIA_FOTOGRAMMI.estensione;foto.push(im);}
+}
+function disegnaFoto(p){
+  let i=Math.round(p*(foto.length-1));
+  while(i>0&&!(foto[i].complete&&foto[i].naturalWidth))i--;
+  const im=foto[i];if(!im||!im.naturalWidth) return false;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const s=Math.max(W/im.naturalWidth,H/im.naturalHeight);
+  ctx.drawImage(im,(W-im.naturalWidth*s)/2,(H-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s);return true;
+}
+
+/* ── regia ── */
+let pv=0, ultimo=performance.now(), tempo=0, attivo=true;
+function progresso(){const r=sezione.getBoundingClientRect();return cl(-r.top/(sezione.offsetHeight-innerHeight));}
+
+function fotogramma(ora){
+  const dt=Math.min(.05,(ora-ultimo)/1000);ultimo=ora;if(!fermo)tempo+=dt;
+  const pt=progresso(); pv+= (pt-pv)*(fermo?1:Math.min(1,dt*7));
+  if(Math.abs(pt-pv)<.0004) pv=pt;
+  const p=pv, R=Math.min(W,H)*(W<H?.42:.34);
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,tela.width,tela.height);
+
+  if(!(foto.length&&disegnaFoto(p))){
+    if(p<.36) scenaVulcano(p,tempo);
+    else if(p<.555) scenaCuore(p,tempo,R);
+    else if(p<.79) scenaPizza(p,tempo,R);
+    else scenaForno(p,tempo,R);
+    // passaggi coperti: cenere, vapore, vapore
+    nube(CENERE,NUBE,copertura(p,.27,.345,.41),tempo,"#2b2622",.95);
+    nube(VAPORE,NUBE_V,copertura(p,.515,.555,.60),tempo,"#e9e4dc",.8);
+    nube(VAPORE,NUBE_V,copertura(p,.755,.79,.83),tempo,"#d9d2c8",.75);
+    const braciIntensita=p<.36?.35+fa(p,.05,.3)*.65:p<.555?1:p<.79?.15:.5;
+    disegnaBraci(braciIntensita,dt,tempo);
+  }
+
+  // testi dei capitoli
+  capitoli.forEach(c=>{
+    const da=+c.dataset.da,a=+c.dataset.a,m=.035;
+    const o=da===0? 1-fa(p,a-m,a) : (p<da-m||p>a+m?0: p<da? fa(p,da-m,da) : p>a? 1-fa(p,a,a+m) : 1);
+    c.style.opacity=o.toFixed(3);c.classList.toggle("visibile",o>.01);
+    c.style.transform=fermo?"":`translateY(${((1-o)*(p<da?30:-30)).toFixed(1)}px)`;
+    c.style.pointerEvents=o>.6?"auto":"none";
+  });
+  const att=capitoli.findIndex(c=>p<= +c.dataset.a+.02);
+  tacche.forEach((t,i)=>t.classList.toggle("on",i===(att<0?5:att)));
+  document.getElementById("scorri").style.opacity=1-fa(p,0,.04);
+
+  if(attivo) requestAnimationFrame(fotogramma);
+}
+new IntersectionObserver(es=>{const prima=attivo;attivo=es[0].isIntersecting;if(attivo&&!prima){ultimo=performance.now();requestAnimationFrame(fotogramma);}}).observe(sezione);
+addEventListener("resize",dimensiona);
+dimensiona();requestAnimationFrame(fotogramma);
+})();
+</script>
+</body>
+</html>
