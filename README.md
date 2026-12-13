@@ -9,7 +9,8 @@ Il sito del ristorante **Foro Vivo** a Pompei, a due passi dagli Scavi.
 
 | Parte | Cosa fa |
 |---|---|
-| **La storia in 3D** | Sei capitoli che scorrono come un film: Pompei → Fuoco → Cuore → Margherita → Forno → Tavola. È un mondo 3D vero (three.js): la telecamera vola tra le colonne del Foro, sale sul Vesuvio, entra nella lava, scende sulla Margherita e arriva al forno a legna. Se il telefono fatica, abbassa da solo la qualità; se non regge il 3D, si vede la versione disegnata. Può diventare anche un video vero (vedi sotto). |
+| **La storia in 3D** | Sei capitoli che scorrono come un film: Pompei → Fuoco → Cuore → Superior → Forno → Tavola. È un mondo 3D vero (three.js): la telecamera vola tra le colonne del Foro, sale sul Vesuvio, entra nella lava, scende sulla Prosciutto Superior (prosciutto, fior di latte, crema e granella di pistacchio, tutto in 3D) e arriva al forno a legna. Nei cambi di scena c'è un colpo di zoom con scie di luce, e i titoli entrano lettera per lettera. Se il telefono fatica, abbassa da solo la qualità; se non regge il 3D, si vede la versione disegnata. Può diventare anche un video vero (vedi sotto). |
+| **La giostra delle pizze** | Un anello 3D con le 10 pizze del menù, disegnate una per una con i loro ingredienti (`js/pizze.js`). Gira con lo scroll, col dito o con le frecce; davanti c'è sempre una pizza con nome e ingredienti. Per cambiare una ricetta basta modificare `RICETTE` in `js/pizze.js`. |
 | **I numeri** | Stelle e recensioni su Google, piatti in carta, vini. |
 | **Il menù** | Una scheda per sezione, che scorre di lato. I piatti sono quelli del gestionale. |
 | **La carta dei vini** | Filtri per bollicine, bianchi, rosati e rossi; «anche al calice» dove serve. |

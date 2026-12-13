@@ -247,16 +247,64 @@ const uCuore = { tempo: { value: 0 }, forza: { value: 1 } };
 }
 
 /* SET 3 · la Margherita */
+const T_SUPERIOR = tela2d(1024, 1024, (g, N) => {
+  g.fillStyle = "#121010"; g.fillRect(0, 0, N, N);
+  if (window.disegnaPizzaFV) window.disegnaPizzaFV(g, N, { base: "bianca", ingr: ["fior", "olio"] }, 41);
+  else disegnaPizza(g, N);
+});
+// fetta di prosciutto: una striscia ondulata, rosa, col bordo arrostito e il grasso
+const T_PROSCIUTTO = tela2d(512, 128, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, "#a85a46"); gr.addColorStop(.12, "#e99a90"); gr.addColorStop(.55, "#f3b2a9"); gr.addColorStop(.84, "#f6c7bd"); gr.addColorStop(.9, "#fff0e8"); gr.addColorStop(1, "#e8cfc4");
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(${rnd() < .5 ? "255,235,228" : "200,110,100"},${.12 + rnd() * .15})`; g.beginPath(); g.ellipse(rnd() * w, rnd() * h * .85, 6 + rnd() * 26, 2 + rnd() * 5, rnd() * .4, 0, 6.28); g.fill(); }
+});
+function fettaProsciutto() {
+  const geo = new THREE.PlaneGeometry(3.9, 1.45, 48, 8); const p = geo.attributes.position;
+  const fase = rnd() * 6.28, onde = 2.2 + rnd() * 1.4;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), u = x / 3.9 + .5;
+    const larg = .55 + .45 * Math.sin(Math.PI * u);           // più stretta in punta
+    p.setY(i, y * larg + Math.sin(u * 9 + fase) * .12);
+    p.setZ(i, Math.max(0, Math.sin(u * Math.PI * onde + fase)) * .38 + Math.sin(u * 20 + y * 3) * .02 + Math.abs(y) * .12);
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: T_PROSCIUTTO, roughness: .5, metalness: 0, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; return m;
+}
+const MAT_CREMA = new THREE.MeshPhysicalMaterial({ color: "#c2c97a", roughness: .35, metalness: 0, clearcoat: .8, clearcoatRoughness: .25 });
+const GEO_GOCCIA = new THREE.SphereGeometry(1, 20, 12);
+const GEO_GRANELLA = new THREE.DodecahedronGeometry(.055, 0);
 function nuovaPizza() {
   const g = new THREE.Group();
-  const disco = new THREE.Mesh(new THREE.CircleGeometry(5, 128), new THREE.MeshStandardMaterial({ map: T_PIZZA, bumpMap: T_RILIEVO, bumpScale: 2, roughness: .75, metalness: 0 }));
+  const disco = new THREE.Mesh(new THREE.CircleGeometry(5, 128), new THREE.MeshStandardMaterial({ map: T_SUPERIOR, bumpMap: T_RILIEVO, bumpScale: 2, roughness: .7, metalness: 0 }));
   disco.rotation.x = -Math.PI / 2; disco.position.y = .25; g.add(disco);
-  // cornicione: un toro schiacciato con la stessa maculatura
-  const toro = new THREE.TorusGeometry(4.55, .5, 18, 140); const tp = toro.attributes.position;
+  const toro = new THREE.TorusGeometry(4.45, .62, 18, 140); const tp = toro.attributes.position;
   for (let i = 0; i < tp.count; i++) { tp.setZ(i, tp.getZ(i) * .75 + Math.sin(i * .37) * .04); }
   toro.computeVertexNormals();
-  const crosta = new THREE.MeshStandardMaterial({ map: tela2d(512, 64, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9a6330"); gr.addColorStop(.5, "#ecc184"); gr.addColorStop(1, "#9a6330"); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(40,22,12,${.4 + rnd() * .5})`; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 2 + rnd() * 6, 1.5 + rnd() * 3, 0, 0, 6.28); c.fill(); } }), roughness: .7 });
+  const crosta = new THREE.MeshStandardMaterial({ map: tela2d(512, 64, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#9a6330"); gr.addColorStop(.5, "#ecc184"); gr.addColorStop(1, "#9a6330"); c.fillStyle = gr; c.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(52,28,14,${.25 + rnd() * .35})`; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 2 + rnd() * 6, 1.5 + rnd() * 3, 0, 0, 6.28); c.fill(); } }), roughness: .7 });
   const c = new THREE.Mesh(toro, crosta); c.rotation.x = -Math.PI / 2; c.position.y = .45; g.add(c);
+  // prosciutto: sei fette adagiate a raggiera
+  for (let i = 0; i < 6; i++) {
+    const f = fettaProsciutto(), a = i / 6 * Math.PI * 2 + rnd() * .4, r = 1.2 + rnd() * 1.2;
+    const piv = new THREE.Group(); piv.position.set(Math.cos(a) * r, .3 + i * .012, Math.sin(a) * r); piv.rotation.y = -a + Math.PI / 2 + (rnd() - .5) * .8;
+    piv.add(f); g.add(piv);
+  }
+  // crema di pistacchio: gocce lucide
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * 6.28 + rnd() * .5, r = 1.6 + rnd() * 1.9, k = .3 + rnd() * .14;
+    const m = new THREE.Mesh(GEO_GOCCIA, MAT_CREMA); m.scale.set(k * 1.3, k * .12, k * (.7 + rnd() * .5)); m.rotation.y = rnd() * 3; m.position.set(Math.cos(a) * r, .42, Math.sin(a) * r); g.add(m);
+  }
+  // granella: tanti piccoli pezzi verdi, qualcuno con la buccia viola
+  const n = 360, inst = new THREE.InstancedMesh(GEO_GRANELLA, new THREE.MeshStandardMaterial({ roughness: .75 }), n);
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), colori = ["#8fae52", "#b4c96f", "#6f8f3a", "#a3bd5e", "#cfdc93", "#8a5a6a"].map(x => new THREE.Color(x));
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 3.9, k = .55 + rnd() * .9;
+    e.set(rnd() * 6, rnd() * 6, rnd() * 6); q.setFromEuler(e);
+    M.compose(new THREE.Vector3(Math.cos(a) * r, .33 + rnd() * .35, Math.sin(a) * r), q, new THREE.Vector3(k, k * .7, k));
+    inst.setMatrixAt(i, M); inst.setColorAt(i, colori[(rnd() * colori.length) | 0]);
+  }
+  g.add(inst);
   return g;
 }
 {
@@ -387,6 +435,14 @@ function disegna(p, tempo, dt) {
   for (const k in SET) SET[k].visible = k === r.set;
   camera.position.copy(r.pos); camera.lookAt(r.guarda);
   if (!fermo) { camera.position.x += Math.sin(tempo * .5) * .15 * (r.set === "vulcano" ? 4 : 1); camera.position.y += Math.sin(tempo * .37) * .1; }
+  // nei cambi di scena: un colpo di zoom e un filo di rollio, veloce
+  if (!fermo) {
+    let k = 0, segno = 1;
+    [.345, .555, .79].forEach((c, i) => { const v = Math.exp(-Math.pow((p - c) / .018, 2)); if (v > k) { k = v; segno = i % 2 ? -1 : 1; } });
+    const base = W < H ? 68 : 50;
+    camera.fov = base + k * 22; camera.updateProjectionMatrix();
+    camera.rotateZ(segno * k * .1);
+  }
 
   if (r.set === "vulcano") {
     const acc = fa(p, 0, .22);

@@ -25,10 +25,11 @@ const schermi = { computer: { width: 1440, height: 900 }, telefono: { width: 390
         schede: document.querySelectorAll("#binario .scheda").length,
         vini: document.querySelectorAll("#carta .vino").length,
         capitoli: document.querySelectorAll(".storia .capitolo").length,
+        pizze: document.querySelectorAll("#anello .fetta").length,
         titolo: document.querySelector("h1")?.textContent.trim(),
         treD: !!(window.Scena3D && window.Scena3D.pronta)
       }));
-      const ok = problemi.length === 0 && controlli.schede === 7 && controlli.vini === 27 && controlli.capitoli === 6 && controlli.titolo === "Foro Vivo";
+      const ok = problemi.length === 0 && controlli.schede === 7 && controlli.vini === 27 && controlli.capitoli === 6 && controlli.pizze === 10 && controlli.titolo === "Foro Vivo";
       console.log(`${ok ? "✔" : "✘"} ${nome} ${lingua}`, JSON.stringify(controlli), problemi.join(" | "));
       if (!ok) errori++;
       await page.close();
