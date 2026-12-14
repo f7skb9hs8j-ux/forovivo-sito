@@ -13,13 +13,17 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 const tela = document.getElementById("tela3d");
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: "high-performance" });
+  // niente antialias qui: lo fa il buffer del bagliore (sotto), che è quello che si vede davvero
+  renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: false, powerPreference: "high-performance" });
 } catch (e) { tela.remove(); throw e; }
 
 const fermo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+// texture nitide anche viste di sbieco (il piano infarinato, il pavimento)
+const ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 /* ── numeri casuali ripetibili ── */
 let seme = 7;
@@ -32,7 +36,7 @@ const liscio = t => t * t * (3 - 2 * t);
 function tela2d(w, h, disegna) {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
   disegna(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
 }
 const sbuffo = (stops) => tela2d(128, 128, (g) => {
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -70,7 +74,7 @@ const T_RILIEVO = (() => {
   gr.addColorStop(0, "#202020"); gr.addColorStop(.72, "#262626"); gr.addColorStop(.8, "#9a9a9a"); gr.addColorStop(.9, "#ffffff"); gr.addColorStop(.97, "#808080"); gr.addColorStop(1, "#000");
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 26; i++) { const a = rnd() * 6.28, r = 90 + rnd() * 30; g.fillStyle = "rgba(255,255,255,.25)"; g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 5 + rnd() * 8, 0, 6.28); g.fill(); }
-  const t = new THREE.CanvasTexture(c); return t;
+  const t = new THREE.CanvasTexture(c); t.anisotropy = ANISO; return t;
 })();
 
 const T_FARINA = tela2d(1024, 1024, (g, N) => {
@@ -569,7 +573,8 @@ function regia(p) {
 }
 
 /* ── effetti: bagliore ── */
-const composer = new EffectComposer(renderer);
+// il buffer della scena: con antialias (4 campioni, bordi lisci) e colori a 16 bit (sfumature senza scalini)
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scena, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .75, .5, .92);
 composer.addPass(bloom);
@@ -578,7 +583,7 @@ composer.addPass(new OutputPass());
 let W = 0, H = 0, qualita = 1;
 function dimensiona() {
   W = tela.clientWidth; H = tela.clientHeight;
-  const pr = Math.min(devicePixelRatio || 1, W < 760 ? 1.5 : 1.6) * qualita;
+  const pr = Math.min(devicePixelRatio || 1, W < 760 ? 1.75 : 2) * qualita;
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   composer.setPixelRatio(pr); composer.setSize(W, H);
   bloom.resolution.set(W * pr / 2, H * pr / 2);
@@ -588,12 +593,18 @@ function dimensiona() {
 }
 addEventListener("resize", dimensiona);
 
-/* qualità automatica: se il telefono fatica, abbassa la risoluzione e poi il bagliore */
-let lenti = 0, campioni = 0;
+/* qualità automatica: se il telefono fatica, abbassa la risoluzione e poi il bagliore;
+   se torna fluido per qualche secondo, la rialza. I primi 90 fotogrammi non contano:
+   lì la scheda grafica sta ancora caricando, e un rallentamento non vuol dire niente. */
+let lenti = 0, campioni = 0, veloci = 0, avvio = 0;
 function controllaFluidita(dt) {
+  if (avvio < 90) { avvio++; return; }
   campioni++; if (dt > 1 / 40 && dt < .2) lenti++;
   if (campioni >= 60) {
-    if (lenti > 30) { if (qualita > .6) { qualita -= .2; dimensiona(); } else bloom.enabled = false; }
+    if (lenti > 30) { veloci = 0; if (qualita > .6) { qualita = Math.max(.6, qualita - .15); dimensiona(); } else bloom.enabled = false; }
+    else if (lenti < 4 && (qualita < 1 || !bloom.enabled)) {
+      if (++veloci >= 3) { veloci = 0; if (!bloom.enabled) bloom.enabled = true; else { qualita = Math.min(1, qualita + .1); dimensiona(); } }
+    } else veloci = 0;
     lenti = campioni = 0;
   }
 }

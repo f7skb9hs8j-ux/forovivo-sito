@@ -1,4 +1,4 @@
-// Prova automatica del sito: apre la pagina su computer e telefono, scorre
+// Prova automatica del sito: apre la pagina su computer e telefono, in tutte e 5 le lingue, scorre
 // tutta la storia e il menù, e fallisce se compare un errore.
 // Uso: node prove/prova.js   (serve Playwright con Chromium)
 const { chromium } = require("playwright");
@@ -9,7 +9,7 @@ const schermi = { computer: { width: 1440, height: 900 }, telefono: { width: 390
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   let errori = 0;
   for (const [nome, viewport] of Object.entries(schermi)) {
-    for (const lingua of ["it-IT", "en-GB"]) {
+    for (const lingua of ["it-IT", "en-GB", "fr-FR", "de-DE", "es-ES"]) {
       const page = await browser.newPage({ viewport, locale: lingua });
       const problemi = [];
       page.on("pageerror", e => problemi.push(e.message));
@@ -27,9 +27,10 @@ const schermi = { computer: { width: 1440, height: 900 }, telefono: { width: 390
         capitoli: document.querySelectorAll(".storia .capitolo").length,
         pizze: document.querySelectorAll("#anello .fetta").length,
         titolo: document.querySelector("h1")?.textContent.trim(),
-        treD: !!(window.Scena3D && window.Scena3D.pronta)
+        treD: !!(window.Scena3D && window.Scena3D.pronta),
+        lingua: document.documentElement.lang
       }));
-      const ok = problemi.length === 0 && controlli.schede === 7 && controlli.vini === 27 && controlli.capitoli === 6 && controlli.pizze === 10 && controlli.titolo === "Foro Vivo";
+      const ok = problemi.length === 0 && controlli.schede === 7 && controlli.vini === 27 && controlli.capitoli === 6 && controlli.pizze === 10 && controlli.titolo === "Foro Vivo" && controlli.lingua === lingua.slice(0, 2);
       console.log(`${ok ? "✔" : "✘"} ${nome} ${lingua}`, JSON.stringify(controlli), problemi.join(" | "));
       if (!ok) errori++;
       await page.close();

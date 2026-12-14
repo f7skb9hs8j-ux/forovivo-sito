@@ -56,6 +56,13 @@ a{color:inherit}
 .lingua{background:none;border:1px solid rgba(255,255,255,.35);color:inherit;font:inherit;font-size:13px;
   padding:4px 10px;border-radius:20px;cursor:pointer}
 .lingua:hover{border-color:var(--oro)}
+.lingua::after{content:"";display:inline-block;width:5px;height:5px;margin-left:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);opacity:.7}
+.lingue{position:relative}
+.menu-lingue{position:absolute;right:0;top:calc(100% + 10px);min-width:150px;padding:6px;border-radius:14px;background:rgba(20,17,13,.96);border:1px solid rgba(201,162,77,.35);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:60}
+.menu-lingue button{display:flex;justify-content:space-between;gap:14px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.menu-lingue button small{opacity:.55;font-size:12px;letter-spacing:.08em}
+.menu-lingue button:hover,.menu-lingue button:focus-visible{background:rgba(255,255,255,.08);outline:none}
+.menu-lingue button[aria-checked="true"]{color:var(--oro-chiaro)}
 @media (max-width:640px){.barra nav a.opz{display:none}}
 
 /* ── Apertura: la storia, dal Vesuvio alla tavola ──── */
@@ -279,7 +286,10 @@ footer .indirizzo-piede:hover{color:var(--oro-chiaro)}
     <a class="opz" href="#menu" data-it="Menù" data-en="Menu">Menù</a>
     <a class="opz" href="#vini" data-it="Vini" data-en="Wine">Vini</a>
     <a href="#visita" data-it="Dove siamo" data-en="Find us">Dove siamo</a>
-    <button class="lingua" id="lingua" type="button" aria-label="English version">EN</button>
+    <div class="lingue">
+      <button class="lingua" id="lingua" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Lingua: Italiano">IT</button>
+      <div class="menu-lingue" id="menuLingue" role="menu" hidden></div>
+    </div>
   </nav>
 </header>
 
@@ -444,6 +454,7 @@ footer .indirizzo-piede:hover{color:var(--oro-chiaro)}
 </footer>
 
 <script src="js/pizze.js"></script>
+<script src="js/lingue.js"></script>
 <script>
 /* ═══ DATI DA COMPLETARE ═══════════════════════════════
    Basta scrivere tra le virgolette: i pulsanti compaiono da soli.
@@ -556,15 +567,20 @@ const FRASE = {
 const FRASE_ORO = {it:["tavola."],en:["table."]};
 
 /* ═══ Lingua ═════════════════════════════════════════ */
-let lang = (navigator.language||"it").toLowerCase().startsWith("it") ? "it" : "en";
-try{ const s=localStorage.getItem("fv-lang"); if(s) lang=s; }catch(e){}
+const LINGUE=["it","en","fr","de","es"], NOMI_LINGUA={it:"Italiano",en:"English",fr:"Français",de:"Deutsch",es:"Español"},
+      LOCALE={it:"it-IT",en:"en-GB",fr:"fr-FR",de:"de-DE",es:"es-ES"};
+let lang = (navigator.languages||[navigator.language||"it"]).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>LINGUE.includes(l)) || "en";
+try{ const s=localStorage.getItem("fv-lang"); if(LINGUE.includes(s)) lang=s; }catch(e){}
+/* il testo nella lingua scelta: italiano e inglese stanno nel sito, le altre in js/lingue.js (se manca una frase, resta in inglese) */
+const L=(it,en)=> lang==="it"?it : lang==="en"||!en ? en : ((window.LINGUE_FV||{})[lang]||{})[en]||en;
 
 function applicaLingua(){
   document.documentElement.lang = lang;
-  document.querySelectorAll("[data-it]").forEach(el=>{ el.textContent = el.dataset[lang]; });
+  document.querySelectorAll("[data-it]").forEach(el=>{ el.textContent = L(el.dataset.it, el.dataset.en); });
   const b=document.getElementById("lingua");
-  b.textContent = lang==="it" ? "EN" : "IT";
-  b.setAttribute("aria-label", lang==="it" ? "English version" : "Versione italiana");
+  b.textContent = lang.toUpperCase(); b.setAttribute("aria-label", "Lingua: "+NOMI_LINGUA[lang]);
+  document.querySelectorAll("#menuLingue button").forEach(x=>x.setAttribute("aria-checked", String(x.dataset.l===lang)));
+  $("pzPrec").setAttribute("aria-label", L("Pizza precedente","Previous pizza")); $("pzSucc").setAttribute("aria-label", L("Pizza successiva","Next pizza"));
   if(CONTATTI.orari) document.getElementById("infoOrari").textContent = CONTATTI.orari;
   disegnaMenu(); disegnaVini(); disegnaBar(); disegnaFrase();
   spezzaCapitoli(); if(window.giostra) giostra.testi();
@@ -577,11 +593,17 @@ function spezzaCapitoli(){
     t.innerHTML=testo.split(" ").map(w=>`<span class="parola" aria-hidden="true">${[...w].map(c=>`<span class="lt" style="--i:${i++}">${c}</span>`).join("")}</span>`).join(" ");
   });
 }
-document.getElementById("lingua").addEventListener("click",()=>{
-  lang = lang==="it"?"en":"it";
-  try{localStorage.setItem("fv-lang",lang)}catch(e){}
-  applicaLingua();
-});
+/* scelta della lingua: un menu piccolo sotto il bottone */
+(function(){
+  const b=document.getElementById("lingua"), m=document.getElementById("menuLingue");
+  m.innerHTML=LINGUE.map(l=>`<button type="button" role="menuitemradio" data-l="${l}" lang="${l}">${NOMI_LINGUA[l]}<small>${l.toUpperCase()}</small></button>`).join("");
+  const apri=v=>{ m.hidden=!v; b.setAttribute("aria-expanded",String(v)); if(v) (m.querySelector('[aria-checked="true"]')||m.firstChild).focus(); };
+  b.addEventListener("click",e=>{ e.stopPropagation(); apri(m.hidden); });
+  m.addEventListener("click",e=>{ const x=e.target.closest("button"); if(!x) return;
+    lang=x.dataset.l; try{localStorage.setItem("fv-lang",lang)}catch(e){} apri(false); b.focus(); applicaLingua(); });
+  document.addEventListener("click",e=>{ if(!m.hidden&&!e.target.closest(".lingue")) apri(false); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!m.hidden){ apri(false); b.focus(); } });
+})();
 
 /* ═══ Contatti ═══════════════════════════════════════ */
 (function(){
@@ -598,12 +620,12 @@ const esc = s => s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':
 
 function disegnaMenu(){
   const b=document.getElementById("binario");
-  let h=`<article class="scheda s-nero"><h3>${lang==="it"?"Benvenuti":"Welcome"}</h3><p class="sotto" style="opacity:.8;margin-top:14px;font-size:17px;line-height:1.5">${esc(INTRO_MENU[lang])}</p>
-    <p class="sotto" style="margin-top:auto">${lang==="it"?"Allergie o intolleranze? Diccelo quando ordini.":"Allergies or intolerances? Let us know when you order."}</p></article>`;
+  let h=`<article class="scheda s-nero"><h3>${L("Benvenuti","Welcome")}</h3><p class="sotto" style="opacity:.8;margin-top:14px;font-size:17px;line-height:1.5">${esc(L(INTRO_MENU.it,INTRO_MENU.en))}</p>
+    <p class="sotto" style="margin-top:auto">${L("Allergie o intolleranze? Diccelo quando ordini.","Allergies or intolerances? Let us know when you order.")}</p></article>`;
   MENU.forEach(s=>{
-    h+=`<article class="scheda ${s.stile}${s.compatta?" compatta":""}"><h3>${esc(s[lang])}</h3>
-      <p class="sotto">${s.piatti.length} ${lang==="it"?(s.piatti.length===1?"piatto":"piatti"):"dishes"}</p><ul>`+
-      s.piatti.map(p=>`<li><strong>${esc(p[0])}</strong>${p[lang==="it"?1:2]?`<small>${esc(p[lang==="it"?1:2])}</small>`:""}</li>`).join("")+`</ul></article>`;
+    h+=`<article class="scheda ${s.stile}${s.compatta?" compatta":""}"><h3>${esc(L(s.it,s.en))}</h3>
+      <p class="sotto">${s.piatti.length} ${s.piatti.length===1?L("piatto","dish"):L("piatti","dishes")}</p><ul>`+
+      s.piatti.map(p=>`<li><strong>${esc(p[0])}</strong>${p[1]?`<small>${esc(L(p[1],p[2]))}</small>`:""}</li>`).join("")+`</ul></article>`;
   });
   b.innerHTML=h;
 }
@@ -611,21 +633,22 @@ function disegnaMenu(){
 let tipoVino="tutti";
 function disegnaVini(){
   const f=document.getElementById("filtri");
-  f.innerHTML=Object.keys(TIPI).map(k=>`<button type="button" data-tipo="${k}" aria-pressed="${k===tipoVino}">${TIPI[k][lang==="it"?0:1]}</button>`).join("");
+  f.innerHTML=Object.keys(TIPI).map(k=>`<button type="button" data-tipo="${k}" aria-pressed="${k===tipoVino}">${L(TIPI[k][0],TIPI[k][1])}</button>`).join("");
   f.querySelectorAll("button").forEach(bt=>bt.onclick=()=>{tipoVino=bt.dataset.tipo;disegnaVini();});
   const c=document.getElementById("carta");
   const lista=VINI.filter(v=>tipoVino==="tutti"||v[0]===tipoVino);
-  c.innerHTML=lista.map(v=>`<div class="vino"><strong>${esc(v[1])}</strong><em>${esc(v[2])}</em>${v[3]?`<span class="calice">${lang==="it"?"anche al calice":"by the glass"}</span>`:""}</div>`).join("");
+  c.innerHTML=lista.map(v=>`<div class="vino"><strong>${esc(v[1])}</strong><em>${esc(v[2])}</em>${v[3]?`<span class="calice">${L("anche al calice","by the glass")}</span>`:""}</div>`).join("");
 }
 
 function disegnaBar(){
-  document.getElementById("barLista").innerHTML=BAR.map(r=>`<dt>${esc(lang==="it"?r[0]:r[1])}</dt><dd>${esc(lang==="it"?r[2]:r[3])}</dd>`).join("");
+  document.getElementById("barLista").innerHTML=BAR.map(r=>`<dt>${esc(L(r[0],r[1]))}</dt><dd>${esc(L(r[2],r[3]))}</dd>`).join("");
 }
 
 let paroleFrase=[];
 function disegnaFrase(){
   const p=document.getElementById("fraseTesto");
-  p.innerHTML=FRASE[lang].split(" ").map(w=>`<span class="p${FRASE_ORO[lang].includes(w)?" oro":""}">${esc(w)}</span>`).join(" ");
+  const oro=FRASE_ORO[lang]||((window.LINGUE_FV||{})[lang]||{})._oro||[];
+  p.innerHTML=L(FRASE.it,FRASE.en).split(" ").map(w=>`<span class="p${oro.includes(w)?" oro":""}">${esc(w)}</span>`).join(" ");
   paroleFrase=[...p.querySelectorAll(".p")];
 }
 
@@ -691,7 +714,7 @@ addEventListener("scroll",()=>{ if(!inCoda){inCoda=true;requestAnimationFrame(()
 addEventListener("resize",()=>{misura();aggiorna();});
 
 /* Numeri che salgono */
-function formatta(v,dec){ return dec ? v.toFixed(dec).replace(".", lang==="it"?",":".") : Math.round(v).toLocaleString(lang==="it"?"it-IT":"en-GB"); }
+function formatta(v,dec){ return dec ? v.toFixed(dec).replace(".", lang==="en"?".":",") : Math.round(v).toLocaleString(LOCALE[lang]); }
 const io=new IntersectionObserver(es=>es.forEach(e=>{
   if(!e.isIntersecting) return; io.unobserve(e.target);
   const el=e.target, fine=parseFloat(el.dataset.conta), dec=+(el.dataset.dec||0);
@@ -737,7 +760,7 @@ window.giostra=(function(){
     prova.style.cssText="visibility:hidden;min-height:0"; scheda.after(prova);
     const [nu,no,ig]=prova.children; let h=0;
     nomi.forEach((k,i)=>{ const d=piatti.find(p=>p[0]===k);
-      nu.textContent=String(i+1).padStart(2,"0")+" / "+n; no.textContent=nomeVisto(k); ig.textContent=d?(lang==="it"?d[1]:d[2]):"";
+      nu.textContent=String(i+1).padStart(2,"0")+" / "+n; no.textContent=nomeVisto(k); ig.textContent=d?L(d[1],d[2]):"";
       h=Math.max(h,prova.offsetHeight); });
     prova.remove(); scheda.style.minHeight=Math.ceil(h)+"px";
   }
@@ -812,7 +835,7 @@ window.giostra=(function(){
     const k=((frontale%n)+n)%n, nome=nomi[k], d=piatti.find(p=>p[0]===nome);
     $("pzNum").textContent=String(k+1).padStart(2,"0")+" / "+n;
     $("pzNome").textContent=nomeVisto(nome);
-    $("pzIngr").textContent=d?(lang==="it"?d[1]:d[2]):"";
+    $("pzIngr").textContent=d?L(d[1],d[2]):"";
   }
   let ultimaPos=NaN;
   function disegnaG(){
@@ -1189,12 +1212,12 @@ function aggiornaVerso(p){
   if(fase!==versoFase||lang!==versoLingua){
     versoFase=fase; versoLingua=lang;
     verso.classList.toggle("on",fase===0||fase===1); verso.classList.toggle("cima",fase===1);
-    if(fase>=0&&fase<2){ versoTesto.textContent=VERSO[lang][fase]; verso.setAttribute("aria-label",VERSO[lang][fase]); }
+    if(fase>=0&&fase<2){ const t=L(VERSO.it[fase],VERSO.en[fase]); versoTesto.textContent=t; verso.setAttribute("aria-label",t); }
     verso.tabIndex=(fase===0||fase===1)?0:-1;
   }
   const k=fa(p,0,.29), q=Math.round(14+(1281-14)*k);
   if(Math.abs(k-versoK)>.002){ versoK=k; versoBarra.style.transform=`scaleX(${k.toFixed(3)})`; }
-  if(q!==versoQ){ versoQ=q; versoQuota.textContent=q.toLocaleString(lang==="it"?"it-IT":"en-GB")+" m"; }
+  if(q!==versoQ){ versoQ=q; versoQuota.textContent=q.toLocaleString(LOCALE[lang])+" m"; }
 }
 verso.addEventListener("click",()=>{
   // un tocco: sale fino al cratere; se sei già in cima, entra nel vulcano

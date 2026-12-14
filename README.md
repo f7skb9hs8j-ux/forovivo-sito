@@ -1,7 +1,7 @@
 # Foro Vivo · il sito
 
 Il sito del ristorante **Foro Vivo** a Pompei, a due passi dagli Scavi.
-È una sola pagina (`index.html`), senza programmi da installare, in italiano e in inglese.
+È una sola pagina (`index.html`), senza programmi da installare, in cinque lingue: italiano, inglese, francese, tedesco e spagnolo (si scelgono dal bottone in alto a destra).
 
 ![Anteprima](anteprima.jpg)
 
@@ -23,6 +23,7 @@ Sono tutte in cima allo script, in `index.html`:
 
 - **`CONTATTI`**: telefono, WhatsApp, indirizzo e orari. Quando scrivi un numero, il pulsante compare da solo; se resta vuoto, il pulsante non si vede.
 - **`MENU`**: sezioni e piatti, ognuno con nome, descrizione in italiano e in inglese.
+- **`js/lingue.js`**: francese, tedesco e spagnolo. Ogni frase inglese del sito ha la sua traduzione; se cambi o aggiungi una frase in inglese, aggiungila anche lì, altrimenti in quelle lingue resta in inglese.
 - **`VINI`**: tipo, nome, regione e `true` se si serve anche al calice.
 - **`BAR`**: le righe della sezione Al bancone.
 
@@ -45,7 +46,7 @@ Dopo una modifica al sorgente: `npm install` (una volta sola) e poi `npm run sce
 
 ## Pubblicazione
 
-Ogni modifica caricata su `main` viene **provata** (computer e telefono, italiano e inglese) e, se la prova passa, **pubblicata da sola** su GitHub Pages (`.github/workflows/pubblica.yml`).
+Ogni modifica caricata su `main` viene **provata** (computer e telefono, in tutte e cinque le lingue) e, se la prova passa, **pubblicata da sola** su GitHub Pages (`.github/workflows/pubblica.yml`).
 
 La prima volta va acceso una volta: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
