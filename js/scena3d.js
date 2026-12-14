@@ -583,7 +583,9 @@ composer.addPass(new OutputPass());
 let W = 0, H = 0, qualita = 1;
 function dimensiona() {
   W = tela.clientWidth; H = tela.clientHeight;
-  const pr = Math.min(devicePixelRatio || 1, W < 760 ? 1.75 : 2) * qualita;
+  // risoluzione contenuta: l'antialias del buffer liscia già i bordi, e su schermi grandi e nitidi
+  // pixel in più vogliono dire scatti. Sul computer 1,25, sul telefono (schermo piccolo) 1,5.
+  const pr = Math.min(devicePixelRatio || 1, W < 760 ? 1.5 : 1.25) * qualita;
   renderer.setPixelRatio(pr); renderer.setSize(W, H, false);
   composer.setPixelRatio(pr); composer.setSize(W, H);
   bloom.resolution.set(W * pr / 2, H * pr / 2);
@@ -594,17 +596,15 @@ function dimensiona() {
 addEventListener("resize", dimensiona);
 
 /* qualità automatica: se il telefono fatica, abbassa la risoluzione e poi il bagliore;
-   se torna fluido per qualche secondo, la rialza. I primi 90 fotogrammi non contano:
+   I primi 90 fotogrammi non contano:
    lì la scheda grafica sta ancora caricando, e un rallentamento non vuol dire niente. */
-let lenti = 0, campioni = 0, veloci = 0, avvio = 0;
+let lenti = 0, campioni = 0, avvio = 0;
 function controllaFluidita(dt) {
   if (avvio < 90) { avvio++; return; }
   campioni++; if (dt > 1 / 40 && dt < .2) lenti++;
-  if (campioni >= 60) {
-    if (lenti > 30) { veloci = 0; if (qualita > .6) { qualita = Math.max(.6, qualita - .15); dimensiona(); } else bloom.enabled = false; }
-    else if (lenti < 4 && (qualita < 1 || !bloom.enabled)) {
-      if (++veloci >= 3) { veloci = 0; if (!bloom.enabled) bloom.enabled = true; else { qualita = Math.min(1, qualita + .1); dimensiona(); } }
-    } else veloci = 0;
+  if (campioni >= 40) {
+    // si scende soltanto: ogni cambio rifà i buffer e dà uno scatto, quindi niente su e giù
+    if (lenti > 20) { if (qualita > .6) { qualita = Math.max(.6, qualita - .2); dimensiona(); } else bloom.enabled = false; }
     lenti = campioni = 0;
   }
 }
