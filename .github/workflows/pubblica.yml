@@ -21,6 +21,7 @@ concurrency:
 jobs:
   prova:
     runs-on: ubuntu-latest
+    timeout-minutes: 25   # se la macchina di GitHub si incastra, si ferma da sola e si può rilanciare
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
